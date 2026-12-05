@@ -5,6 +5,10 @@
 // racing, space, superheroes, dinosaurs and knights for Years 2 and 3 (the trophy, the hero suit and the big rides are earned)
 const YOUNG_STARTER = ['earmuffs', 'racesuit', 'flag', 'gokart', 'spacesuit', 'saturn', 'alien', 'heroshield', 'dinohood', 'fossilhammer', 'babydino', 'armour', 'sword', 'crestshield'];
 
+// Years 2 and 3: the Roman Legion, ten history articles that earn warriors for a battle with Carthage
+// (js/core/romans.js); beating Carthage wins a legionary's kit and the Roman fort scene
+const ROMANS = { prize: ['galea', 'lorica', 'scutum', 'gladius'], prizeText: 'a Roman legionary’s helmet, armour, shield and sword', scene: 'romanfort' };
+
 // Years 2 and 3: a special history module chosen from the home page any time (its topics carry bonus: 'nightingale')
 const NIGHTINGALE = {
   id: 'nightingale', subject: 'history', title: 'Florence Nightingale',
@@ -85,6 +89,7 @@ export const COURSES = {
     readAloud: true,
     young: true, sprintUp: 12, next: 'y3',
     bonus: NIGHTINGALE,
+    romans: ROMANS,
     starter: ['none', 'racehelmet', 'skateboard', 'cape', 'mask', 'glasses', 'yuzu', 'bird', 'astronaut', 'scooter', 'partyhat', ...YOUNG_STARTER],
     companions: ['capybara', 'lion', 'hero'], // the lion stays the default; he can choose a boy hero instead
   },
@@ -111,6 +116,7 @@ export const COURSES = {
     readAloud: true,
     young: true, sprintUp: 14, prev: 'ks1',
     bonus: NIGHTINGALE,
+    romans: ROMANS,
     starter: ['none', 'racehelmet', 'skateboard', 'cape', 'mask', 'glasses', 'yuzu', 'bird', 'astronaut', 'scooter', 'partyhat', ...YOUNG_STARTER],
     companions: ['capybara', 'lion', 'hero'], // the lion stays the default; he can choose a boy hero instead
   },
