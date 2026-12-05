@@ -1,6 +1,6 @@
 // The Roman Legion, articles 1–5 (writer A): Romulus and Remus, the Republic, Carthage and
-// Hannibal, the army, and Julius Caesar in Britain (in date order, as the timeline shows them). Format: see js/data/romans.js and
-// tests/romans-a.test.mjs. BC years are negative. **bold** marks a glossary word; every
+// Hannibal, the army, and Julius Caesar in Britain, in date order (the fort's timeline shows them
+// by n). Format: see js/data/romans.js and tests/romans-a.test.mjs. BC years are negative. **bold** marks a glossary word; every
 // `evidence` is a sentence copied exactly from `paragraphs` (without the **).
 
 export const ROMANS_A = [
@@ -243,7 +243,7 @@ export const ROMANS_A = [
         explain: 'It was called the raven, perhaps because its spike looked like a bird’s beak.',
         evidence: 'They also invented a boarding bridge with a sharp spike, called the ‘raven’.' },
       { id: 'carthage.zama', level: 1, kind: 'choice', prompt: 'Who won the Battle of Zama?',
-        options: [{ text: 'Scipio', correct: true }, { text: 'Hannibal' }, { text: 'Marius' }],
+        options: [{ text: 'Scipio', correct: true }, { text: 'Hannibal' }, { text: 'Brutus' }],
         explain: 'Scipio won at Zama in 202 BC, after his clever plan for the elephants.',
         evidence: 'The frightened elephants ran straight down the gaps without doing much harm, and Scipio won the battle.' },
 

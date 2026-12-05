@@ -102,3 +102,23 @@ test('beating Carthage wins the legionary kit; before that it shows in the wardr
   assert.equal(COURSES.y6.romans, undefined);
   assert.equal(COURSES.y8.romans, undefined);
 });
+
+test('the ten real articles: in order of date, numbered 1–10, each with enough questions at every level', async () => {
+  const { ARTICLES } = await import('../js/data/romans.js');
+  const { articleWords } = await import('../js/core/romans.js');
+  assert.deepEqual(ARTICLES.map((a) => a.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  for (let i = 1; i < ARTICLES.length; i++) assert.ok(ARTICLES[i].year > ARTICLES[i - 1].year, `${ARTICLES[i].id} comes after ${ARTICLES[i - 1].id} on the timeline`);
+  assert.equal(new Set(ARTICLES.map((a) => a.id)).size, 10);
+  assert.equal(new Set(ARTICLES.flatMap((a) => a.questions.map((q) => q.id))).size, ARTICLES.reduce((n, a) => n + a.questions.length, 0), 'question ids unique across articles');
+  for (const a of ARTICLES) {
+    const w = articleWords(a);
+    assert.ok(w >= 450 && w <= 550, `${a.id}: ${w} words`);
+    // a round can climb to level 3 and still find fresh questions there after a slip
+    for (const level of [1, 2, 3]) assert.ok(a.questions.filter((q) => q.level === level).length >= 4, `${a.id}: level ${level}`);
+    // a perfect round passes: six right in a row climbs 1 → 2 → 3 → 3 → 3 → 3
+    const s = emptyState(1), r = newRound(s, a);
+    let status;
+    for (let i = 0; i < PASS_RIGHT; i++) status = answer(s, a, r, nextQuestion(s, a, r), true);
+    assert.equal(status, 'passed', a.id);
+  }
+});
