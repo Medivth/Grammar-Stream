@@ -15,6 +15,7 @@ import { writingScreen, feedbackScreen } from './screens/writing.js';
 import { readingScreen } from './screens/reading.js';
 import { bookScreen } from './screens/book.js';
 import { progressScreen } from './screens/progress.js';
+import { romansScreen } from './screens/romans.js';
 import { paperScreen } from './screens/paper.js';
 import { typingScreen } from './screens/typing.js';
 import { speedScreen } from './screens/speed.js';
@@ -108,6 +109,7 @@ async function route() {
     case 'reading': return readingScreen(app);
     case 'book': return bookScreen(app, decodeURIComponent(arg || ''));
     case 'progress': return progressScreen(app, arg);
+    case 'romans': return romansScreen(app, arg ? decodeURIComponent(arg) : null); // the Roman Legion (Years 2 and 3)
     case 'paper': return paperScreen(app);
     case 'typing': return typingScreen(app);
     case 'speed': return speedScreen(app);

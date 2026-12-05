@@ -18,6 +18,7 @@ import { pieceDue, currentPiece, nextPrompt, filledPrompt, unseenFeedback, curre
 import { handwritingLine, emptyHandwriting } from '../core/handwriting.js';
 import { questsCard } from '../ui/quests.js';
 import { wordCard } from '../ui/word.js';
+import { legionCard } from './romans.js';
 import { familyNow, familyHomeCard, notesHomeStrip, homePopups } from '../ui/family.js';
 
 
@@ -191,6 +192,7 @@ export function homeScreen(app) {
     questsCard(app, rest),
     wordCard(app),
     bonusCard(app, rest),
+    rest ? null : legionCard(app),
     notesHomeStrip(app),
     statStrip(app),
     fam ? familyHomeCard(app, fam) : null,

@@ -4,6 +4,7 @@ import { topicStatus } from './mastery.js';
 import { SUBJECTS, COURSE, isStretch } from './subjects.js';
 import { monthKey } from './dates.js';
 import { calibration, bonusProgress } from './session.js';
+import { legionPrize } from './romans.js';
 import { bestStreak } from './quests.js';
 import { wonCardRewards, cardRewardAccessories } from './cards.js';
 
@@ -181,7 +182,7 @@ export const starterAccessories = () => COURSE.starter;
 
 export function unlockedAccessories(state, db) {
   const done = new Set(milestones(state, db).filter((m) => m.done).map((m) => m.id));
-  return new Set([...COURSE.starter, ...milestoneDefs().filter((m) => done.has(m.id)).flatMap(unlocksOf), ...bonusPrizes(state, db), ...wonCardRewards(state, db).acc]);
+  return new Set([...COURSE.starter, ...milestoneDefs().filter((m) => done.has(m.id)).flatMap(unlocksOf), ...bonusPrizes(state, db), ...wonCardRewards(state, db).acc, ...legionPrize(state, COURSE)]);
 }
 
 /** The bonus topic's prize, once won (every part finished): never taken away again. */
@@ -193,7 +194,7 @@ export function bonusPrizes(state, db) {
 export const prizeOf = (id) => (COURSE.bonus?.prize?.includes(id) ? COURSE.bonus : null);
 
 /** Every accessory this course can ever show: starters, milestone rewards, the bonus topic's prize and full card sets' prizes. */
-export const wardrobeAccessories = () => new Set([...COURSE.starter, ...milestoneDefs().flatMap(unlocksOf), ...(COURSE.bonus?.prize || []), ...cardRewardAccessories()]);
+export const wardrobeAccessories = () => new Set([...COURSE.starter, ...milestoneDefs().flatMap(unlocksOf), ...(COURSE.bonus?.prize || []), ...cardRewardAccessories(), ...(COURSE.romans?.prize || [])]);
 
 /** A short plan summary for the home screen ("18 reviews · 1 new topic · writing"). */
 export function planSummary(plan) {

@@ -1287,3 +1287,50 @@ button.gcard:active:not(:disabled) { transform: translateY(2px) scale(0.98); box
 .rag-green .rag-dot { background: #1f9d55; }
 .rag.fin { background: rgba(255, 255, 255, .55); }
 .rag-tick { color: #1f7a45; }
+
+/* ---- the Roman Legion (js/screens/romans.js) ---- */
+.legion-hero { text-align: center; }
+.legion-fort svg, .legion-battle svg { width: 100%; height: auto; display: block; }
+.legion-fort.grow.arrived svg { animation: legion-arrive .8s ease-out; }
+@keyframes legion-arrive { from { transform: scale(.96); filter: brightness(1.25); } to { transform: none; filter: none; } }
+.legion-count { display: flex; align-items: center; justify-content: center; gap: 6px; font-family: var(--display); font-size: 1.15rem; margin: 6px 0; }
+.legion-count b { font-size: 1.6rem; }
+.legion-icon svg { width: 28px; height: 28px; display: block; }
+.legion-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 12px 0; }
+.legion-timeline { list-style: none; padding: 0; margin: 0 0 24px; position: relative; }
+.legion-timeline::before { content: ''; position: absolute; left: 86px; top: 8px; bottom: 8px; width: 3px; background: var(--line); border-radius: 2px; }
+.lt-btn { display: grid; grid-template-columns: 64px 36px 1fr; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border: 0; box-shadow: none; padding: 8px 0; min-height: 56px; }
+.lt-btn:active:not(:disabled) { box-shadow: none; }
+.lt-date { font-family: var(--display); font-weight: 700; font-size: .85rem; color: var(--muted); text-align: right; }
+.lt-dot { position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--card); border: 3px solid var(--line); font-weight: 800; font-size: .85rem; color: var(--muted); }
+.lt-dot svg { width: 18px; height: 18px; }
+.lt-item.done .lt-dot { background: #e8b923; border-color: #b8860b; color: #fff; }
+.lt-item.next .lt-dot { border-color: #b3202a; color: #b3202a; }
+.lt-txt { display: flex; flex-direction: column; gap: 2px; }
+.legion-article .article-title { margin: 4px 0 6px; }
+.article-teaser { font-size: 1.1rem; font-weight: 600; }
+.article-row { display: flex; gap: 8px; align-items: flex-start; }
+.article-p { font-size: 1.15rem; line-height: 1.65; margin: 0 0 14px; }
+.gloss { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; font: inherit; font-weight: 700; color: inherit; border-bottom: 2px dotted var(--accent); cursor: help; }
+.gloss:active:not(:disabled) { box-shadow: none; transform: none; }
+.article-art { margin: 6px 0 18px; }
+.article-art svg { width: 100%; height: auto; display: block; border-radius: 14px; }
+.article-art figcaption { font-size: .9rem; color: var(--muted); text-align: center; margin-top: 6px; }
+.article-fact { background: var(--bg-2); border-left: 5px solid #e8b923; border-radius: 12px; padding: 4px 14px; margin: 10px 0 18px; }
+.article-when h3 { margin: 18px 0 6px; }
+.legion-go { width: 100%; margin: 18px 0 30px; }
+.legion-qhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
+.legion-shields { display: flex; gap: 4px; }
+.legion-shields .shield { width: 20px; height: 26px; border-radius: 4px 4px 10px 10px; background: var(--bg-2); border: 2px solid var(--line); }
+.legion-shields .shield.on { background: #b3202a; border-color: #e8b923; }
+.chip.lvl-1 { background: #e3f1e8; color: #1f6b3a; }
+.chip.lvl-2 { background: #fff1d6; color: #8a5a00; }
+.chip.lvl-3 { background: #f6e0e2; color: #8f1d25; }
+.evidence { margin: 8px 0 0; padding: 8px 12px; border-left: 4px solid var(--accent); background: var(--bg-2); border-radius: 8px; }
+.legion-card { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center; margin: 14px 0; border-left: 5px solid #b3202a; }
+.legion-card-fort svg { width: 100%; height: auto; display: block; }
+.legion-card-txt h2 { margin: 2px 0 4px; }
+.legion-card-txt .btn-primary { margin-top: 6px; }
+.legion-prize { margin: 12px auto; max-width: 360px; }
+@media (prefers-reduced-motion: reduce) { .legion-fort.grow.arrived svg { animation: none; } }
+:root[data-motion="reduce"] .legion-fort.grow.arrived svg { animation: none; }

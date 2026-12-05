@@ -14,6 +14,7 @@ import { aliveCompanion } from '../ui/alive.js';
 import { albumTab, cardsLine } from '../ui/cards.js';
 import { rewardSet, cardRewardScenes, wonCardRewards } from '../core/cards.js';
 import { dressUpLeft } from '../core/dressup.js';
+import { hasWon } from '../core/romans.js';
 import { startDressUpClock, dressUpNote, dressUpClosed } from '../ui/dressup.js';
 
 const TABS = [['overview', 'Stats'], ['timeline', 'Timeline'], ['places', 'Places'], ['badges', 'Badges'], ['cards', 'Cards']];
@@ -163,6 +164,7 @@ function badgesTab(app, body) {
     const open = unlocked.has(id);
     const on = id === 'none' ? worn.size === 0 : worn.has(id);
     return h('button', { type: 'button', class: open ? '' : 'locked', 'aria-pressed': String(on), 'aria-label': open ? `${on && id !== 'none' ? 'Take off' : 'Wear'} ${label}` : `${label}: locked`, onclick: () => {
+      if (!open && COURSE.romans?.prize.includes(id)) return toast(`Beat Carthage with the Roman Legion (100 warriors) to win the ${lower(label)}.`);
       if (!open) return toast(rewardSet(id) && !lockedBy[id] && !prizeOf(id) ? `Collect every card in the “${rewardSet(id).name}” set (Progress, Cards) to win the ${lower(label)}.` : prizeOf(id) && !lockedBy[id] ? `Finish the bonus topic, ${prizeOf(id).title}, to win the ${lower(label)}.` : prizeOf(id) ? `Earn “${lockedBy[id].title}”, or finish the bonus topic, ${prizeOf(id).title}, to unlock the ${lower(label)}.` : `Earn “${lockedBy[id]?.title}” to unlock the ${lower(label)}.`);
       state.profile.companion = toggleWear(c, id);
       app.save();
@@ -227,6 +229,8 @@ function scenePicker(app, body, earned) {
     h('div', { class: 'scene-grid' },
       tile(null, 'No scene', capybaraSVG({ ...c, mood: 'happy' }), { on: !c.scene }),
       // the family goal's reward: shown once there are brothers or sisters to share it with
+      // the Roman Legion's prize: the fort, once Carthage is beaten
+      COURSE.romans && SCENE_BY_ID[COURSE.romans.scene] ? tile(COURSE.romans.scene, SCENE_BY_ID[COURSE.romans.scene].name, sceneSVG(COURSE.romans.scene), { open: hasWon(state), on: c.scene === COURSE.romans.scene, hint: 'Beat Carthage', lockMsg: 'Win the battle against Carthage with the Roman Legion to open the Roman fort.' }) : null,
       hasFamilyReward(state) || app.profiles().length > 1 ? tile(FAMILY_SCENE, SCENE_BY_ID[FAMILY_SCENE].name, sceneSVG(FAMILY_SCENE), { open: hasFamilyReward(state), on: c.scene === FAMILY_SCENE, hint: 'Reach a family goal together', lockMsg: 'Reach a family goal together to open the family picnic for everyone.' }) : null,
       list.map((x) => tile(x.id, x.name, sceneSVG(x.id), { open: x.open, on: c.scene === x.id, need: x.need, hint: `Earn ${x.need} more badge${x.need === 1 ? '' : 's'}` })),
       // full card sets win scenes this course has no other way to open (js/core/cards.js)

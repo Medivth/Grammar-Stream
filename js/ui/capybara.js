@@ -749,6 +749,10 @@ function heroRide(kind) {
 const BOY_HEAD_T = 'translate(100 71) scale(.92) translate(-100 -72)';
 const BOY_FACE = 'M81 48 Q81 29 100 29 Q119 29 119 48 Q119.5 62 110.5 69 Q100 74.5 89.5 69 Q80.5 62 81 48 Z';
 
+// the boy's Roman (or Greek) army sandals: a thick sole, bare toes and leather straps up the ankle
+const SANDALLED = new Set(['lorica', 'linothorax']);
+const caligae = (skin) => `<path d="M87.5 148.6 h11.5 M101 148.6 h11.5" stroke="#5a3a20" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="92.6" cy="146.4" rx="5.2" ry="2.5" fill="${skin}"/><ellipse cx="107.4" cy="146.4" rx="5.2" ry="2.5" fill="${skin}"/><path d="M89 147 L96 144.2 M90.5 144.8 L95.5 147.4 M104.5 147.4 L109.5 144.8 M104 144.2 L111 147" stroke="#7a4a2a" stroke-width="1.3" stroke-linecap="round"/>`;
+
 function heroineSVG(L, worn, layer, mood, title, boy = false) {
   const one = (slot) => layer([slot])[0];
   const body = one('body'), hold = one('hold'), hand = one('hand'), back = one('back'), ride = one('ride'), headThing = one('head'), friend = one('friend'), beside = one('beside');
@@ -759,7 +763,9 @@ function heroineSVG(L, worn, layer, mood, title, boy = false) {
   const scaled = (slots) => layer(slots).map((a) => `<g transform="${slots[0] === 'face' ? HERO_FACE : HERO_HAT}">${accessory(a, {})}</g>`).join('');
   const shield = hand ? (hand === 'shield' ? `<g transform="translate(129 108) scale(.8) translate(-152 -104)">${accessory('shield', {})}</g>` : `<g transform="translate(129 108) scale(.8)">${SHIELDS[hand]}</g>`) : '';
   const legs = boy
-    ? `<path d="M94 120 V143 M106 120 V143" stroke="${skin}" stroke-width="7" stroke-linecap="round"/><path d="M94 138.5 V143 M106 138.5 V143" stroke="#f4f7ff" stroke-width="7.4"/>${BOOTS[body] || body === 'detective' ? '' : TRAINERS}`
+    ? (SANDALLED.has(body) // a legionary or a hoplite wears hobnailed sandals under his greaves, not socks and trainers
+      ? `<path d="M94 120 V143 M106 120 V143" stroke="${skin}" stroke-width="7" stroke-linecap="round"/>${caligae(skin)}`
+      : `<path d="M94 120 V143 M106 120 V143" stroke="${skin}" stroke-width="7" stroke-linecap="round"/><path d="M94 138.5 V143 M106 138.5 V143" stroke="#f4f7ff" stroke-width="7.4"/>${BOOTS[body] || body === 'detective' ? '' : TRAINERS}`)
     : `<path d="M94 126 V145 M106 126 V145" stroke="${skin}" stroke-width="6.5" stroke-linecap="round"/>
   <ellipse cx="93" cy="146.6" rx="4.6" ry="2.4" fill="${skin}"/><ellipse cx="107" cy="146.6" rx="4.6" ry="2.4" fill="${skin}"/>
   <path d="M88 149 h10 M102 149 h10" stroke="#7a4a2a" stroke-width="2.2" stroke-linecap="round"/><path d="M90 146.5 L96 144 M104 144 L110 146.5 M94 142 v3 M106 142 v3" stroke="#7a4a2a" stroke-width="1.2" stroke-linecap="round"/>`;
