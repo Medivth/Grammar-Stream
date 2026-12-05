@@ -14,6 +14,8 @@ const GIRL = ['pompeii', 'hadrian', 'observatory', 'glasshouse', 'studio', 'lab'
 const FAMILY = ['picnic'];
 // prizes for full card sets (js/core/cards.js), not badges
 const CARD_PRIZES = ['digsite', 'rings'];
+// the Roman Legion's prize for beating Carthage (js/core/romans.js)
+const ROMAN_PRIZE = ['romanfort'];
 // which scenes each course has
 const WANT = {
   ks1: [...FIRST, ...BOY], y3: [...FIRST, ...BOY],
@@ -37,9 +39,9 @@ function svgErrors(svg) {
 }
 
 test('every scene draws well-formed, compact SVG, alone and with either companion', () => {
-  assert.ok(SCENES.length >= 10 && SCENES.length <= 40);
+  assert.ok(SCENES.length >= 10 && SCENES.length <= 45);
   assert.equal(new Set(SCENES.map((s) => s.id)).size, SCENES.length, 'ids are unique');
-  assert.deepEqual(SCENES.map((s) => s.id).sort(), [...new Set([...FIRST, ...CLASSICAL, ...BOY, ...GIRL, ...FAMILY, ...CARD_PRIZES])].sort(), 'every scene is listed here');
+  assert.deepEqual(SCENES.map((s) => s.id).sort(), [...new Set([...FIRST, ...CLASSICAL, ...BOY, ...GIRL, ...FAMILY, ...CARD_PRIZES, ...ROMAN_PRIZE])].sort(), 'every scene is listed here');
   assert.equal(new Set(SCENES.map((s) => s.name)).size, SCENES.length, 'names are unique');
   for (const sc of SCENES) {
     const plain = sceneSVG(sc.id);
@@ -83,7 +85,7 @@ test('three scenes are free (the space station among them), then at least one mo
     assert.ok(!pace(all - 1).every((s) => s.open));
   }
   // every scene is in some course, apart from the rewards opened another way
-  assert.deepEqual(REWARD_SCENES, [...FAMILY, ...CARD_PRIZES]);
+  assert.deepEqual(REWARD_SCENES, [...FAMILY, ...CARD_PRIZES, ...ROMAN_PRIZE]);
   const used = new Set(Object.keys(COURSES).flatMap((id) => { setCourse(id); return sceneOrder(); }));
   assert.deepEqual(SCENES.filter((s) => !used.has(s.id) && !REWARD_SCENES.includes(s.id)), []);
   assert.ok(REWARD_SCENES.every((id) => !used.has(id)), 'a reward scene is not in a badge order too');

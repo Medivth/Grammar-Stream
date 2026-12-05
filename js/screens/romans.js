@@ -16,6 +16,8 @@ import { legion, isDone, articlesDone, warriors, hasWon, nextArticle, newRound, 
 import * as sfx from '../platform/sfx.js';
 
 const LEVEL_NAME = { 1: 'Find it', 2: 'Work it out', 3: 'Think deeper' };
+/** replaceChildren that skips the empty parts (a plain replaceChildren would print "null"). */
+const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
 const shuffle = (list) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const counter = (n) => h('div', { class: 'legion-count' }, h('span', { class: 'legion-icon', html: warriorIcon() }), h('b', {}, String(n)), h('span', {}, ` of ${WIN_AT} warriors`));
 
@@ -83,7 +85,7 @@ function paragraph(text, glossary) {
 function readView(app, a, root, onDone) {
   const done = isDone(app.state, a.id);
   const art = (i) => (a.art || []).filter((x) => x.after === i).map((x) => h('figure', { class: 'article-art' }, h('div', { html: romanArt(x.id) }), x.caption ? h('figcaption', {}, x.caption) : null));
-  root.replaceChildren(
+  fill(root, 
     h('div', { class: 'eyebrow' }, `Article ${a.n} of ${ARTICLES.length}${a.date ? ` · ${a.date}` : ''}`),
     h('h2', { class: 'article-title' }, a.title),
     a.teaser ? h('p', { class: 'article-teaser' }, a.teaser) : null,
@@ -117,7 +119,7 @@ async function quizView(app, a, root, round, ctx) {
     Array.from({ length: PASS_RIGHT }, (_, i) => h('span', { class: `shield${i < round.right ? ' on' : ''}`, 'aria-hidden': 'true' })));
   const view = await renderQuestion(shown, { onChange: (ok) => (checkBtn.disabled = !ok), settings: { ...state.settings, readAloud: COURSE.readAloud } });
   const fb = h('div', {});
-  root.replaceChildren(
+  fill(root, 
     h('div', { class: 'legion-qhead' }, shields, h('span', { class: `chip lvl lvl-${q.level}` }, LEVEL_NAME[q.level] || ''),
       h('span', { class: 'muted small' }, `Question ${round.asked.length + 1} of up to ${MAX_QUESTIONS}`)),
     h('p', { class: 'muted small' }, `${a.title}: get ${PASS_RIGHT} right to win ${WARRIORS_PER_ARTICLE} warriors.`),
@@ -129,7 +131,7 @@ async function quizView(app, a, root, round, ctx) {
     const status = answer(state, a, round, q, res.correct);
     app.save();
     if (res.correct) sfx.chime?.();
-    fb.replaceChildren(h('div', { class: `feedback ${res.correct ? 'good' : 'bad'}` },
+    fill(fb, h('div', { class: `feedback ${res.correct ? 'good' : 'bad'}` },
       h('h3', {}, res.correct ? (q.level < 3 && round.level > q.level ? 'Right! Next one is harder.' : 'Right!') : 'Not quite'),
       res.message ? h('p', {}, res.message) : null,
       !res.correct && q.kind === 'typed' ? h('p', {}, 'The answer: ', h('strong', {}, q.answer)) : null,
@@ -158,7 +160,7 @@ function passedView(app, a, root, round, ctx) {
   const w = warriors(state), next = nextArticle(state, ARTICLES);
   const fort = h('div', { class: 'legion-fort grow', html: fortSVG({ filled: gained ? before : articlesDone(state) }) });
   if (gained) setTimeout(() => { fort.innerHTML = fortSVG({ filled: articlesDone(state) }); fort.classList.add('arrived'); }, 700);
-  root.replaceChildren(
+  fill(root, 
     h('div', { class: 'center' },
       h('div', { class: 'eyebrow' }, `${round.right} right out of ${round.asked.length}`),
       h('h2', {}, gained ? `+${WARRIORS_PER_ARTICLE} warriors!` : 'Well read!'),
@@ -172,7 +174,7 @@ function passedView(app, a, root, round, ctx) {
 }
 
 function retryView(app, a, root, round, ctx) {
-  root.replaceChildren(h('div', { class: 'center' },
+  fill(root, h('div', { class: 'center' },
     h('h2', {}, 'Nearly there!'),
     h('p', {}, `You got ${round.right} right. Read “${a.title}” again, then try some new questions. Your ${WARRIORS_PER_ARTICLE} warriors are waiting, and nothing is lost.`),
     h('div', { class: 'legion-actions' },
@@ -199,7 +201,7 @@ function battlePage(app) {
       const c = state.profile?.companion || {};
       const wear = { ...(c.wear || {}) };
       for (const id of prize) wear[slotOf(id)] = id;
-      out.replaceChildren(
+      fill(out, 
         h('h2', {}, 'Victory! Carthage is beaten!'),
         h('p', {}, `Your ${w} warriors stood shoulder to shoulder, shields locked, and the Carthaginians retreated. Rome has won!`),
         r.first && prize.length ? h('div', { class: 'legion-prize' },
@@ -209,7 +211,7 @@ function battlePage(app) {
         h('p', { class: 'muted small' }, 'In real history, Rome and Carthage fought three long wars. Rome won the last one in 146 BC.'),
         h('button', { class: 'btn-ghost', onclick: () => app.go('#/romans') }, 'Back to the fort'));
     } else {
-      out.replaceChildren(
+      fill(out, 
         h('h2', {}, 'The Carthaginians stand firm!'),
         h('p', {}, `Your ${w} brave warriors held their ground, but Carthage has 100 soldiers and war elephants. You need ${r.need} more warriors: read ${r.articlesLeft} more article${r.articlesLeft === 1 ? '' : 's'} and try again. No warriors were lost.`),
         h('div', { class: 'legion-actions' },
@@ -229,7 +231,7 @@ export function legionCard(app) {
   const { state } = app;
   const w = warriors(state), next = nextArticle(state, ARTICLES), won = hasWon(state);
   return h('section', { class: 'legion-card card', 'aria-label': 'The Roman Legion' },
-    h('div', { class: 'legion-card-fort', 'aria-hidden': 'true', html: fortSVG({ filled: articlesDone(state) }) }),
+    h('div', { class: 'legion-card-fort', 'aria-hidden': 'true', html: fortSVG({ filled: articlesDone(state), labels: false }) }),
     h('div', { class: 'legion-card-txt' },
       h('div', { class: 'eyebrow' }, 'Roman Legion'),
       h('h2', {}, won ? 'Carthage is beaten!' : `${w} of ${WIN_AT} warriors`),

@@ -1071,6 +1071,36 @@ function rings() {
     + L('M32 120 V104', '#c3c7d3', 1.4) + P('M32 104 h10 l-3 3 l3 3 h-10z', '#ff5f6d') + A('amb-blink', C(8, 118, 1.6, '#5fd6a0'));
 }
 
+// The prize for beating Carthage in the Roman Legion (js/screens/romans.js): the main gate of his
+// Roman fort, two stone towers with red banners, a sentry on the wall, the legion's golden eagle by
+// the road, shields stacked ready, and the ditch crossed by the road.
+function romanfort() {
+  const stone = '#ddd0b3', stoneD = '#c4b593', line = '#b5a581';
+  const merlons = (x0, x1, y, col) => { let o = ''; for (let x = x0; x < x1; x += 12) o += R(x, y, 7, 8, col); return o; };
+  const courses = (x0, x1, y0, y1) => { let d = ''; for (let y = y0 + 9, k = 0; y < y1; y += 9, k++) { d += `M${x0} ${y} H${x1} `; for (let x = x0 + (k % 2 ? 8 : 16); x < x1; x += 16) d += `M${x} ${y} v9 `; } return L(d, line, 1); };
+  const tower = (x) => R(x, 26, 40, 106, '#e6dbc1') + courses(x, x + 40, 26, 132) + merlons(x, x + 40, 18, '#e6dbc1') + P(`M${x + 14} 54 V44 Q${x + 20} 37 ${x + 26} 44 V54Z`, '#4a4038')
+    + A('amb-flag', R(x + 9, 66, 22, 28, '#b3261e') + P(`M${x + 9} 94 l5.5 6 l5.5 -6 l5.5 6 l5.5 -6Z`, '#b3261e') + R(x + 7, 64, 26, 3, '#8a5a35', 1.5) + C(x + 20, 80, 6, 'none', ' stroke="#e0b13a" stroke-width="2"') + C(x + 20, 80, 2, '#e0b13a'));
+  const shield = (x, y, rot) => G(`translate(${x} ${y}) rotate(${rot})`, R(-8, -13, 16, 26, '#b3261e', 3) + R(-8, -13, 16, 26, 'none', 3, ' stroke="#e0b13a" stroke-width="1.6"') + L('M0 -13 V13', '#e0b13a', 1.3) + C(0, 0, 3, '#e8c26a'));
+  return sky('#b9e0f5') + cloud(120, 12, 0.8) + cloud(30, 22, 0.6)
+    + P('M0 76 Q60 60 120 70 Q180 58 240 72 V100 H0Z', '#a9cf7d')
+    // the wall either side of the gate, with a sentry looking out on the left
+    + R(0, 64, W, 68, stone) + courses(0, W, 64, 132) + merlons(2, 60, 56, stone) + merlons(184, W, 56, stone)
+    + G('translate(28 56)', L('M10 8 V-30', '#8a5a35', 1.6) + P('M10 -36 l-2 6 h4z', '#8d96a3') + R(-7, -8, 14, 12, '#b9c1cb', 3) + C(0, -13, 6, '#f1c9a5') + P('M-6.5 -14 Q-6.5 -21 0 -21 Q6.5 -21 6.5 -14Z', '#b9c1cb') + E(0, -24, 2.4, 4, '#b3261e') + C(-2, -13, 0.9, '#2b2a33') + C(2, -13, 0.9, '#2b2a33') + R(-6, -6, 12, 2, '#e0b13a'))
+    + merlons(14, 50, 56, stone)
+    // the gatehouse: two towers and the double gateway between them
+    + R(96, 34, 48, 98, '#e6dbc1') + courses(96, 144, 34, 132) + merlons(98, 144, 26, '#e6dbc1')
+    + [100, 122].map((x) => P(`M${x} 132 V84 Q${x + 9} 72 ${x + 18} 84 V132Z`, '#76644f') + L(`M${x} 84 Q${x + 9} 72 ${x + 18} 84`, stoneD, 2.5)).join('')
+    + tower(58) + tower(142)
+    // the eagle standard on the right, planted by the road
+    + L('M216 160 V64', '#8a5a35', 3) + R(210, 96, 12, 3, '#e0b13a', 1) + C(216, 64, 3, '#e0b13a')
+    + A('amb-flag', P('M216 60 Q204 52 198 40 Q207 44 213 50Z M216 60 Q228 52 234 40 Q225 44 219 50Z', '#e8b923') + E(216, 54, 4, 7, '#f0c43a') + C(217.5, 46, 3.6, '#f0c43a') + P('M220.5 45 l5 1.5 l-4.5 2z', '#d9a21b'))
+    + floor('#8cc266', '#9ad35a')
+    // the ditch, crossed by the road out of the gate
+    + P(`M0 142 H${W} V150 H0Z`, '#5f8a3e') + P('M92 132 H148 L176 180 H64Z', '#d8c39a') + L('M120 134 V180', '#c9b48a', 1.2) + L('M84 150 H156 M76 166 H164', '#c9b48a', 1.2)
+    + shield(16, 158, -8) + shield(30, 160, 6) + L('M42 172 L36 132 M46 172 L44 130', '#8a5a35', 1.6)
+    + E(204, 170, 14, 4, '#77ad50') + E(228, 160, 9, 3, '#77ad50');
+}
+
 // The full list, in the order the oldest course meets them; sceneOrder() reorders per course.
 export const SCENES = [
   { id: 'space', name: 'Space station', draw: space },
@@ -1117,9 +1147,11 @@ export const SCENES = [
   // card-set prizes (js/core/cards.js)
   { id: 'digsite', name: 'Fossil dig', draw: digsite },
   { id: 'rings', name: 'Saturn’s moon', draw: rings },
+  // the Roman Legion's prize for beating Carthage (Years 2 and 3, js/core/romans.js)
+  { id: 'romanfort', name: 'Roman fort', draw: romanfort },
 ];
 /** Scenes opened by something other than badges, so they are in no course's badge order. */
-export const REWARD_SCENES = ['picnic', 'digsite', 'rings'];
+export const REWARD_SCENES = ['picnic', 'digsite', 'rings', 'romanfort'];
 export const SCENE_BY_ID = Object.fromEntries(SCENES.map((s) => [s.id, s]));
 
 // Unlocking: the first FREE scenes are open from the start, then one more for every PER_SCENE

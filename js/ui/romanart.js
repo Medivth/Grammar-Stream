@@ -16,7 +16,7 @@ const line = (pts) => `M${pts.map(([x, y]) => `${n1(x)} ${n1(y)}`).join(' L')}`;
 const T = (x, y, s, { size = 11, anchor = 'middle', fill = '#2b2a33', halo = '#fffaf0', weight = 700 } = {}) =>
   `<text x="${n1(x)}" y="${n1(y)}" font-family="'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" fill="${fill}" stroke="${halo}" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${s}</text>`;
 /** A label with a thin leader line to the part it names. */
-const tag = (x, y, s, tx, ty, anchor = 'start') => L(`M${tx} ${ty} L${x + (anchor === 'start' ? -3 : anchor === 'end' ? 3 : 0)} ${y - 4}`, '#2b2a33', 1.1) + C(tx, ty, 1.8, '#2b2a33') + T(x, y, s, { anchor });
+const tag = (x, y, s, tx, ty, anchor = 'start') => L(`M${tx} ${ty} L${x + (anchor === 'start' ? -4 : anchor === 'end' ? 4 : 0)} ${y - 4}`, '#2b2a33', 1.1) + C(tx, ty, 1.8, '#2b2a33') + T(x, y, s, { anchor });
 
 const INK = '#2b2a33', RED = '#b3261e', REDD = '#8f1c16', GOLD = '#e0b13a', GOLDD = '#b8862a', IRON = '#b9c1cb', IROND = '#7d8692', IRONL = '#e3e8ee';
 const WOOD = '#8a5a35', LEATHER = '#5a3a20', SKIN = '#f1c9a5', SKIN2 = '#d9a47a', SKIN3 = '#a8714b', CREAM = '#f5efe0';
@@ -43,24 +43,46 @@ function scutum(w = 28, h = 54) {
 }
 
 /** A cartoon legionary, face on, feet at (0, 0), about 108 tall with his javelin. */
-function legionary({ skin = SKIN, pilum = true, shield = true, crest = '', mood = 'smile' } = {}) {
+/** A laurel wreath over a head centred on (cx, cy): leaves over the top, meeting above the brow. */
+const wreath = (cx, cy, rx, ry, s = 1) => [194, 211, 228, 245, 295, 312, 329, 346].map((a, i) => {
+  const t = (a * Math.PI) / 180, x = n1(cx + Math.cos(t) * rx), y = n1(cy + Math.sin(t) * ry), rot = a + 90 + (a < 270 ? 28 : -28);
+  return E(x, y, 4.4 * s, 2 * s, i % 2 ? '#7cb35a' : '#4f8a3a', ` transform="rotate(${rot} ${x} ${y})"`);
+}).join('');
+
+/** A cartoon legionary, face on, feet at (0, 0), about 108 tall with his javelin. A `general` has a
+ *  laurel wreath, a bronze cuirass and a red cloak, and points with his left hand. */
+function legionary({ skin = SKIN, pilum = true, shield = true, crest = '', mood = 'smile', general = false, hair = '#6b5a48' } = {}) {
   const skD = shade(skin, 0.86);
   let o = '';
+  if (general) { pilum = false; shield = false; o += P('M-17 -71 Q-34 -40 -30 -4 Q0 2 30 -4 Q34 -40 17 -71Z', '#a51d28') + L('M-22 -50 Q-26 -30 -24 -8 M22 -50 Q26 -30 24 -8', '#7a1414', 1.6); }
   if (pilum) o += L('M-24 2 V-70', WOOD, 3) + L('M-24 -70 V-99', '#8d96a3', 1.6) + P('M-24 -108 l-2.8 9 h5.6z', '#8d96a3') + R(-26.2, -73, 4.4, 4, '#5f6772', 1);
-  o += E(0, -78, 17, 4, IROND); // the helmet's neck guard, flaring out behind his head
+  if (!general) o += E(0, -78, 17, 4, IROND); // the helmet's neck guard, flaring out behind his head
   o += R(-9.5, -27, 7, 24, skin, 3) + R(2.5, -27, 7, 24, skin, 3);
   o += E(-6.5, -1.5, 6.5, 2.4, LEATHER) + E(6.5, -1.5, 6.5, 2.4, LEATHER) + L('M-10.5 -4 l7 -4 M-10.5 -8.5 l7 4.5 M3 -8.5 l7 4.5 M3 -4 l7 -4', '#7a4a2a', 1.5);
   o += P('M-15 -43 L15 -43 L18 -25 Q0 -22 -18 -25Z', RED) + L('M-8 -41 L-10 -25 M8 -41 L10 -25', REDD, 1.2);
   o += R(-15.5, -45, 31, 4.5, LEATHER, 1) + [-4.5, -1.5, 1.5, 4.5].map((x) => R(x - 1, -41, 2, 14, LEATHER) + C(x, -37, 0.8, GOLD) + C(x, -32, 0.8, GOLD)).join('');
   o += G('rotate(-10 -16 -44)', R(-19, -46, 5, 21, '#6b4226', 1.5) + R(-20, -47.5, 7, 2.6, GOLD, 1) + C(-16.5, -50, 2, GOLD) + R(-18.2, -30, 3.4, 4, GOLD, 1));
   o += P('M-16 -69 Q-22 -60 -24 -47', 'none', ` stroke="${skin}" stroke-width="6.5" stroke-linecap="round"`) + C(-24, -45, 3.8, skin);
-  o += P('M-16 -70 Q0 -74 16 -70 L15 -43 Q0 -40 -15 -43Z', IRON)
-    + [-63, -57, -51].map((y) => L(`M-15.5 ${y} Q0 ${y + 3} 15.5 ${y}`, IROND, 1.2)).join('') + L('M0 -70 V-63', IROND, 1.2)
-    + [[-6, -66], [6, -66]].map(([x, y]) => C(x, y, 1.6, GOLD)).join('');
-  o += P('M-16 -70 Q-25 -68 -25 -56 L-15 -56 Q-15 -64 -10 -70Z M16 -70 Q25 -68 25 -56 L15 -56 Q15 -64 10 -70Z', IRONL, ` stroke="${IROND}" stroke-width="1"`)
-    + L('M-24 -62 h9 M24 -62 h-9', IROND, 1);
-  o += P('M-7.5 -71 Q0 -66 7.5 -71 L6.5 -67.5 Q0 -63 -6.5 -67.5Z', CREAM);
+  if (general) {
+    // a bronze cuirass shaped like a strong chest, the red sash of a general, and his left arm pointing
+    o += P('M16 -68 Q28 -76 40 -92', 'none', ` stroke="#a51d28" stroke-width="7" stroke-linecap="round"`) + P('M27 -80 Q34 -86 40 -92', 'none', ` stroke="${skin}" stroke-width="6" stroke-linecap="round"`)
+      + C(41.5, -94, 3.8, skin) + L('M43 -96 l4 -5', skin, 2.6);
+    o += P('M-16 -70 Q0 -74 16 -70 L15 -43 Q0 -40 -15 -43Z', '#d9a441') + L('M-11 -63 Q-5.5 -58 0 -62 Q5.5 -58 11 -63 M-5 -54 h10 M-5 -49 h10 M0 -62 V-44', '#a87a2a', 1.3)
+      + L('M-15 -52 Q0 -48 15 -52', '#c0392b', 2.6) + C(3, -50.5, 1.8, '#c0392b')
+      + P('M-16 -70 Q-24 -68 -24 -58 L-15 -58 Q-15 -64 -10 -70Z M16 -70 Q24 -68 24 -58 L15 -58 Q15 -64 10 -70Z', '#efe3c8') + C(-15, -69, 2.6, GOLD);
+  } else {
+    o += P('M-16 -70 Q0 -74 16 -70 L15 -43 Q0 -40 -15 -43Z', IRON)
+      + [-63, -57, -51].map((y) => L(`M-15.5 ${y} Q0 ${y + 3} 15.5 ${y}`, IROND, 1.2)).join('') + L('M0 -70 V-63', IROND, 1.2)
+      + [[-6, -66], [6, -66]].map(([x, y]) => C(x, y, 1.6, GOLD)).join('');
+    o += P('M-16 -70 Q-25 -68 -25 -56 L-15 -56 Q-15 -64 -10 -70Z M16 -70 Q25 -68 25 -56 L15 -56 Q15 -64 10 -70Z', IRONL, ` stroke="${IROND}" stroke-width="1"`)
+      + L('M-24 -62 h9 M24 -62 h-9', IROND, 1);
+    o += P('M-7.5 -71 Q0 -66 7.5 -71 L6.5 -67.5 Q0 -63 -6.5 -67.5Z', CREAM);
+  }
   o += R(-3.5, -75, 7, 6, skD) + C(0, -82, 11, skin);
+  if (general) return o + C(-4, -82, 1.5, INK) + C(4, -82, 1.5, INK) + L('M-3.5 -77 Q0 -74.5 3.5 -77', INK, 1.3) + L('M-6 -85.5 q2 -1.5 4 0 M2 -85.5 q2 -1.5 4 0', hair, 1.2)
+    + E(-11, -81, 2, 3.4, skD) + E(11, -81, 2, 3.4, skD)
+    + P('M-11 -84 Q-11.5 -94 0 -94 Q11.5 -94 11 -84 Q8 -88.5 4 -87.5 L2 -89.5 L0 -87.5 L-2 -89.5 L-4 -87.5 Q-8 -88.5 -11 -84Z', hair)
+    + wreath(0, -85.5, 11.5, 8.5, 0.8);
   o += mood === 'smile'
     ? C(-4, -82, 1.5, INK) + C(4, -82, 1.5, INK) + L('M-3.5 -77 Q0 -74.5 3.5 -77', INK, 1.3)
     : L('M-5.5 -82 h3 M2.5 -82 h3', INK, 1.4) + L('M-3 -76.5 h6', INK, 1.3);
@@ -150,7 +172,7 @@ function wolfTwins() {
     + baby(148, 146, SKIN, '#6b4226', 1) + baby(176, 148, SKIN2, '#3a2419', -1)
     + G('translate(98 128)', E(18, 22, 16, 6, wolf) + P('M-14 -6 L-10 -24 L-2 -10Z M4 -10 L10 -26 L16 -8Z', wolfD) + P('M-10 -10 L-9 -19 L-4 -11Z M7 -10 L10 -20 L13 -9Z', '#e8b4a2')
       + C(2, 0, 16, wolf) + E(-12, 7, 11, 7, wolfL) + C(-21, 5, 3, INK) + L('M-6 -3 q3 2 6 0 M6 -3 q3 2 6 0', INK, 1.5) + L('M-18 11 q4 3 8 0', INK, 1.2))
-    + R(78, 164, 30, 7, wolf, 3.5) + R(96, 166, 26, 7, wolf, 3.5);
+    + R(76, 150, 30, 7, wolf, 3.5) + R(92, 155, 28, 7, wolf, 3.5);
 }
 
 // 2. Rome's seven hills by the River Tiber, with a little village of huts on one of them.
@@ -217,7 +239,8 @@ function eagleStandard() {
     + C(160, 96, 4, GOLD) + R(150, 90, 20, 4, GOLD, 1)
     + G('translate(160 84)', wing(-1) + wing(1)
       + P('M-8 -2 Q-10 -24 0 -30 Q10 -24 8 -2 Q0 6 -8 -2Z', '#f0c43a') + L('M-4 -14 q4 3 8 0 M-5 -6 q5 3 10 0', '#b8862a', 1.4)
-      + C(4, -32, 7, '#f0c43a') + P('M9 -34 L18 -31 L11 -27Z', '#d9a21b') + C(5, -33, 1.4, INK)
+      + P('M-4 -24 Q-6 -38 4 -40 Q12 -41 15 -35 Q20 -34 21 -29 Q20 -26 17 -27 Q16 -30 13 -30 Q10 -24 2 -22Z', '#f0c43a')
+      + P('M13 -35 Q20 -34 21 -29 Q20 -26 17 -27 Q16 -30 13 -30Z', '#c98a1a') + L('M3 -35.5 L10 -34', '#b8862a', 1.6) + C(7, -33, 1.5, INK)
       + L('M-10 4 h20', '#d9a21b', 2) + L('M-12 6 l-6 6 l5 0 l-5 6 M12 6 l6 6 l-5 0 l5 6', '#ffd166', 2));
 }
 
@@ -225,8 +248,8 @@ function eagleStandard() {
 function legionaryLabelled() {
   return R(0, 0, W, H, '#f6ecd6') + R(0, 168, W, 32, '#e3d2ae') + E(160, 190, 46, 5, '#000', ' opacity=".1"')
     + G('translate(160 190) scale(1.6)', legionary({ crest: 'plume' }))
-    + tag(18, 34, 'helmet', 150, 46) + tag(18, 92, 'javelin', 122, 78) + tag(18, 140, 'sword', 132, 120)
-    + tag(250, 60, 'armour', 172, 84, 'start') + tag(250, 112, 'shield', 208, 112, 'start') + tag(250, 168, 'sandals', 172, 186, 'start');
+    + tag(70, 34, 'helmet', 150, 46, 'end') + tag(70, 92, 'javelin', 122, 78, 'end') + tag(70, 140, 'sword', 132, 120, 'end')
+    + tag(250, 60, 'armour', 166, 100, 'start') + tag(250, 112, 'shield', 208, 112, 'start') + tag(250, 168, 'sandals', 172, 186, 'start');
 }
 
 // 6. The testudo: shields locked together in front, at the sides and overhead, with a real tortoise watching.
@@ -272,10 +295,10 @@ function medMap() {
     + mountains([[-1, 42.9], [0.5, 42.75], [2, 42.55]], 0.75)
     + L(line(route), '#b3261e', 2.6, ' stroke-dasharray="0.1 6"')
     + P(`M${n1(ex)} ${n1(ey)} l-9 -2 l3 6Z`, '#b3261e')
-    + dot(12.5, 41.9, '#b3261e') + dot(10.32, 36.85, '#6a3d9a') + dot(-1, 37.6, '#6a3d9a')
+    + dot(12.5, 41.9, '#b3261e') + dot(10.15, 36.8, '#6a3d9a') + dot(-1, 37.6, '#6a3d9a')
     + G(`translate(${n1(MED(-0.2, 38.9)[0] - 2)} ${n1(MED(-0.2, 38.9)[1] + 8)}) scale(.3)`, elephant({ rider: true }))
     + T(219, 64, 'Rome', { anchor: 'end', size: 12 }) + T(203, 148, 'Carthage', { size: 12 })
-    + T(50, 88, 'Spain', { size: 12 }) + T(262, 90, 'Italy', { size: 12 }) + T(240, 24, 'the Alps', { size: 11 })
+    + T(50, 88, 'Spain', { size: 12 }) + T(276, 104, 'Italy', { size: 12 }) + T(240, 24, 'the Alps', { size: 11 })
     + T(150, 120, 'Mediterranean Sea', { size: 11, fill: '#1d5f8a', halo: '#c6e7f7' })
     + T(70, 186, 'Africa', { size: 11 });
 }
@@ -284,6 +307,7 @@ function medMap() {
 function alpsElephants() {
   const r = rng(13);
   const flakes = Array.from({ length: 34 }, () => C(r() * W, r() * 150, 0.8 + r() * 1.4, '#fff', ' opacity=".9"')).join('');
+  const front = Array.from({ length: 12 }, () => C(r() * W, 40 + r() * 150, 1 + r() * 1.4, '#fff', ' opacity=".7"')).join('');
   const walker = (x, y, s) => G(`translate(${x} ${y}) scale(${s})`, L('M-2 -9 L-3 0 M2 -9 L3 0', '#6b4226', 2.2) + P('M-5 -18 L5 -18 L6 -8 L-6 -8Z', '#6a3d9a') + P('M-6 -19 Q0 -22 6 -19 L7 -10 Q0 -12 -7 -10Z', '#a0763c') + C(0, -22, 4, SKIN2) + P('M-4 -23 Q0 -28 4 -23Z', '#d49a3a') + L('M5 -2 V-30', WOOD, 1.2));
   return sky('#b7d3ea', '#cfe2f2') + flakes
     + P('M0 120 L40 60 L70 90 L120 20 L170 84 L210 40 L260 100 L300 50 L320 70 V200 H0Z', '#a9b4c6')
@@ -293,27 +317,18 @@ function alpsElephants() {
     + walker(232, 116, 0.55) + walker(244, 112, 0.5) + G('translate(272 106) scale(.38)', elephant({ rider: true, blanket: '#6a3d9a' })) + walker(296, 101, 0.45)
     + G('translate(190 128) scale(.55)', elephant({ rider: true, blanket: '#2f74e8' })) + walker(160, 134, 0.7)
     + G('translate(92 162) scale(1)', elephant({ rider: true, blanket: RED }))
-    + walker(30, 172, 0.95) + walker(48, 176, 1) + flakes.replace(/opacity=".9"/g, 'opacity=".6"').slice(0, 900);
+    + walker(30, 172, 0.95) + walker(48, 176, 1) + front;
 }
 
 // 9. Julius Caesar: laurel wreath, the general's red cloak, pointing across the sea to Britain.
 function caesar() {
-  return sky('#bfe3f5', '#d9eefa') + cloud(250, 26, 0.9)
-    + R(0, 112, W, 88, '#4f9fd0') + L('M200 140 q10 -4 20 0 M250 160 q10 -4 20 0 M230 184 q10 -4 20 0', '#a9dcf5', 2)
-    + P('M210 112 L222 92 L262 88 L300 94 L320 90 V112Z', '#fdfbf4') + P('M220 94 L262 88 L300 94 L320 90 L320 86 L298 89 L262 84 L222 90Z', '#7fb257')
-    + L('M232 112 V98 M250 112 V96 M276 112 V97 M296 112 V98', '#e3dfd2', 1.4)
-    + G('translate(186 104) scale(.32)', galley())
-    // Caesar
-    + P('M40 200 Q42 120 110 112 Q178 120 180 200Z', '#a51d28') + P('M58 200 Q66 136 110 130 Q154 136 162 200Z', '#c8913a')
-    + L('M82 148 Q110 160 138 148 M86 170 Q110 180 134 170', '#a26d24', 2.4) + C(110, 146, 4, '#a26d24')
-    + P('M138 132 Q166 120 196 96', 'none', ` stroke="#a51d28" stroke-width="18" stroke-linecap="round"`) + C(200, 92, 8, SKIN) + L('M204 88 L214 80', SKIN, 5)
-    + C(64, 124, 6, GOLD, ` stroke="${GOLDD}" stroke-width="1.5"`)
-    + R(100, 92, 20, 22, shade(SKIN, 0.86), 6)
-    + E(110, 70, 26, 30, SKIN) + E(84, 72, 4, 7, shade(SKIN, 0.9)) + E(136, 72, 4, 7, shade(SKIN, 0.9))
-    + P('M85 62 Q86 40 110 40 Q134 40 135 62 Q128 50 110 50 Q92 50 85 62Z', '#6b5a48')
-    + C(101, 70, 2.2, INK) + C(119, 70, 2.2, INK) + L('M96 64 q5 -3 10 0 M114 64 q5 -3 10 0', '#6b5a48', 1.8)
-    + L('M110 72 q-3 7 1 9', shade(SKIN, 0.75), 1.6) + L('M102 86 Q110 91 118 86', INK, 1.8)
-    + [200, 214, 228, 242, 256, 284, 298, 312, 326, 340].map((a) => { const t = (a * Math.PI) / 180, x = n1(110 + Math.cos(t) * 26), y = n1(64 + Math.sin(t) * 20); return E(x, y, 7, 3, a % 28 ? '#5f9440' : '#7cb35a', ` transform="rotate(${a + 90} ${x} ${y})"`); }).join('');
+  return sky('#bfe3f5') + cloud(250, 26, 0.9) + cloud(150, 40, 0.6)
+    + R(0, 112, W, 88, '#4f9fd0') + L('M180 140 q10 -4 20 0 M250 160 q10 -4 20 0 M220 184 q10 -4 20 0', '#a9dcf5', 2)
+    + P('M206 112 L218 94 L258 88 L296 94 L320 90 V112Z', '#fdfbf4') + P('M216 96 L258 88 L296 94 L320 90 L320 86 L296 89 L258 84 L218 92Z', '#7fb257')
+    + L('M230 112 V100 M250 112 V97 M274 112 V98 M296 112 V99', '#e3dfd2', 1.4)
+    + G('translate(176 128) scale(.42)', galley()) + G('translate(232 120) scale(.26)', galley())
+    + P('M0 168 Q80 156 150 174 Q190 184 210 200 H0Z', '#e8d39b') + L('M20 180 q10 -3 20 0 M120 188 q8 -3 16 0', '#d4bb7c', 2)
+    + E(92, 198, 40, 5, '#000', ' opacity=".12"') + G('translate(92 198) scale(1.75)', legionary({ general: true, hair: '#5a4636' }));
 }
 
 // 10. Caesar's galleys off the white cliffs, with British warriors and a chariot on the top.
@@ -335,16 +350,15 @@ function claudiusElephant() {
   const roundhouse = (x, y, s) => G(`translate(${x} ${y}) scale(${s})`, R(-14, -12, 28, 12, '#c9a070') + P('M-17 -11 L0 -30 L17 -11Z', '#b59255') + R(-3, -9, 6, 9, '#5c3820'));
   return sky('#bfe3f5', '#d9eefa') + cloud(260, 24, 0.9) + cloud(40, 34, 0.7)
     + P('M0 110 Q80 92 170 106 Q250 92 320 104 V150 H0Z', '#a9cf7d') + roundhouse(256, 108, 0.9) + roundhouse(286, 112, 0.7) + roundhouse(30, 106, 0.6)
-    + L('M228 112 l6 -2 M240 114 l4 -1', '#6b4226', 1)
     + R(0, 140, W, 60, '#8cc266') + P('M0 168 Q160 152 320 168 V200 H0Z', '#d8c39a')
     + G('translate(262 176) scale(.62)', legionary({ crest: 'plume' })) + G('translate(296 180) scale(.62)', legionary({ crest: 'plume', skin: SKIN2 }))
-    + G('translate(140 178) scale(2.1)', elephant({ rider: false, blanket: '#6a3d9a', trim: GOLD }))
+    + G('translate(140 178) scale(2.1)', elephant({ rider: false, blanket: RED, trim: GOLD }))
     // Claudius on its back, wreathed, in a purple cloak, waving
     + G('translate(140 90)', P('M-14 4 L14 4 L12 -22 Q0 -26 -12 -22Z', '#7b3a8c') + L('M-12 -22 L12 -22', GOLD, 1.6)
       + L('M10 -18 Q18 -26 20 -36', '#7b3a8c', 6) + C(20.5, -38, 3.6, SKIN)
       + C(0, -32, 10, SKIN) + P('M-10 -34 Q-8 -44 0 -43 Q8 -44 10 -34 Q5 -38 0 -38 Q-5 -38 -10 -34Z', '#e3ded4')
       + C(-3.5, -32, 1.3, INK) + C(3.5, -32, 1.3, INK) + L('M-3 -27 q3 2 6 0', INK, 1.2)
-      + [-60, -35, -10, 15, 40].map((a, i) => { const t = ((a - 180) * Math.PI) / 180; return E(n1(Math.cos(t) * 10.5), n1(-35 + Math.sin(t) * 5), 3.6, 1.8, '#5f9440', ` transform="rotate(${a} ${n1(Math.cos(t) * 10.5)} ${n1(-35 + Math.sin(t) * 5)})"`) + E(n1(-Math.cos(t) * 10.5), n1(-35 + Math.sin(t) * 5), 3.6, 1.8, '#5f9440', ` transform="rotate(${-a} ${n1(-Math.cos(t) * 10.5)} ${n1(-35 + Math.sin(t) * 5)})"`) + (i ? '' : ''); }).join(''))
+      + wreath(0, -36, 10.5, 7.5, 0.75))
     + G('translate(40 180) scale(.62)', legionary({ crest: 'plume', skin: SKIN3 }));
 }
 
@@ -364,7 +378,6 @@ function roadBuilding() {
     + P('M30 126 Q160 104 290 126 L286 136 L34 136Z', '#d9c9a0') + stones(118, 134, 90, 1, ['#b9a87f', '#efe2bf'])
     + P('M4 112 Q14 132 26 112Z M294 112 Q306 132 316 112Z', '#4f9fd0')
     + digger(26, 110, 1) + digger(296, 110, -1)
-    + G('translate(120 110) scale(.42)', P('M-14 -8 L14 -8 L10 4 L-10 4Z', '#a0763c'))
     + tag(196, 104 - 2, 'curved top', 160, 115, 'start') + T(160, 132, 'gravel', { size: 10.5 }) + T(160, 151, 'small stones', { size: 10.5 }) + T(160, 174, 'big stones', { size: 10.5 }) + T(14, 140, 'ditch', { size: 10, anchor: 'start' });
 }
 
@@ -386,46 +399,54 @@ function boudicaChariot() {
     // Boudica
     + P('M108 136 L140 136 L144 96 Q124 88 106 96Z', '#2e8b57') + L('M110 104 L142 104 M110 116 L142 116 M116 96 V136 M130 94 V136', '#e0b13a', 1.4, ' opacity=".8"')
     + P('M104 98 Q96 120 100 136 L110 136 Q108 116 114 100Z', '#c0392b') + C(116, 98, 3, GOLD)
-    + P('M114 74 Q104 92 102 124 Q110 112 116 100 Q122 110 136 118 Q134 92 132 76Z', '#b5562a')
-    + C(124, 74, 11, SKIN) + P('M112 72 Q112 58 125 58 Q137 58 137 72 Q130 64 124 66 Q118 64 112 72Z', '#b5562a')
+    + P('M118 62 Q100 66 94 90 Q90 110 96 130 Q100 114 106 106 Q104 120 112 130 Q112 110 117 94 Q121 82 122 70Z', '#b5562a')
+    + R(120, 80, 8, 10, shade(SKIN, 0.86), 3)
+    + C(124, 74, 11, SKIN) + P('M112.5 78 Q110 58 125 58 Q137 58 137 70 Q130 64 124 66 Q117 66 116.5 79Z', '#b5562a')
     + C(120, 74, 1.4, INK) + C(128, 74, 1.4, INK) + L('M120 80 q4 2 8 0', INK, 1.3) + L('M117 70 l5 1 M126 71 l5 -1', '#7a3b12', 1.4)
     + P('M115 88 Q124 94 133 88', 'none', ` stroke="${GOLD}" stroke-width="3.6" stroke-linecap="round"`) + C(115, 88, 2.4, GOLD) + C(133, 88, 2.4, GOLD)
     + L('M142 100 L150 96', SKIN, 5) + L('M152 160 L150 30', WOOD, 2.6) + P('M150 24 l-4 10 h8z', '#8d96a3') + C(151, 96, 4, SKIN)
-    + wheel(100, 170, 20) + wheel(146, 172, 4);
+    + wheel(100, 170, 20);
 }
 
 // 14. Southern Britain: the Iceni lands, and Colchester, London and St Albans in the order Boudica's army came.
-const BRI = (lon, lat) => [20 + (lon + 5.8) * 24.4, 6 + (54.7 - lat) * 40];
+const BRI = (lon, lat) => [20 + (lon + 2.6) * 45, 4 + (53.3 - lat) * 73.8]; // the south-east, close up
+const BRI_SMALL = (lon, lat) => [272 + (lon + 2) * 5.2, 82 - (lat - 50) * 8.6]; // the whole island, in the corner
+const SCOTLAND = [[-3.6, 54.9], [-5, 54.7], [-4.9, 55.6], [-5.7, 55.4], [-5.5, 56.3], [-5.8, 56.8], [-5.7, 57.6], [-5.2, 58.3], [-5, 58.6], [-3.4, 58.6], [-3, 58.4], [-4, 57.9], [-3.8, 57.6], [-1.8, 57.6], [-2.1, 57.1], [-2.5, 56.6], [-2.8, 56.3], [-3, 56], [-2, 55.9], [-1.6, 55.6], [-1.2, 54.9]];
 const ENGLAND = [[-3.57, 54.64], [-3.64, 54.49], [-3.27, 54.05], [-3.05, 54.15], [-2.85, 54.05], [-3.01, 53.92], [-3.05, 53.82], [-3.01, 53.65], [-3, 53.42], [-3.2, 53.4], [-3.1, 53.25], [-3.32, 53.35], [-3.83, 53.33], [-4.09, 53.26], [-4.3, 53.14], [-4.55, 52.95], [-4.77, 52.8], [-4.4, 52.89], [-4.05, 52.72], [-4.05, 52.55], [-4.08, 52.41], [-4.66, 52.1], [-4.98, 52.0], [-5.31, 51.9], [-5.1, 51.7], [-4.93, 51.6], [-4.7, 51.67], [-4.4, 51.7], [-4.3, 51.57], [-3.94, 51.62], [-3.7, 51.48], [-3.27, 51.39], [-3.17, 51.46], [-2.99, 51.55], [-2.5, 51.68], [-2.7, 51.5], [-2.98, 51.35], [-3.05, 51.22], [-3.47, 51.2], [-4.12, 51.21], [-4.2, 51.05], [-4.53, 51.02], [-4.94, 50.54], [-5.08, 50.42], [-5.48, 50.21], [-5.71, 50.07], [-5.2, 49.96], [-4.14, 50.36], [-3.64, 50.22], [-3.41, 50.62], [-2.93, 50.72], [-2.45, 50.61], [-2.06, 50.57], [-1.88, 50.71], [-1.55, 50.75], [-1.4, 50.85], [-1.09, 50.79], [-0.79, 50.72], [-0.37, 50.81], [-0.14, 50.82], [0.25, 50.73], [0.58, 50.85], [0.97, 50.91], [1.18, 51.08], [1.32, 51.12], [1.4, 51.22], [1.42, 51.33], [1.38, 51.39], [1.03, 51.36], [0.76, 51.44], [0.4, 51.48], [0.71, 51.54], [0.95, 51.6], [0.85, 51.72], [0.95, 51.78], [1.15, 51.79], [1.28, 51.94], [1.35, 51.96], [1.57, 52.08], [1.6, 52.15], [1.68, 52.33], [1.75, 52.47], [1.73, 52.61], [1.53, 52.82], [1.3, 52.93], [0.85, 52.96], [0.49, 52.94], [0.4, 52.75], [-0.02, 52.97], [0.33, 53.1], [0.34, 53.14], [0.26, 53.34], [-0.07, 53.57], [-0.33, 53.74], [0.12, 53.58], [-0.16, 53.91], [-0.19, 54.08], [-0.08, 54.12], [-0.4, 54.28], [-0.61, 54.49], [-1.06, 54.62], [-1.18, 54.69], [-1.2, 54.9], [-3.6, 54.9]];
-const ANGLESEY = [[-4.63, 53.31], [-4.4, 53.42], [-4.09, 53.26], [-4.3, 53.14], [-4.5, 53.18]];
 function britainMap() {
   const land = '#cfe3a8', edge = '#9dbb74';
-  const town = ([lo, la]) => BRI(lo, la);
-  const [cx, cy] = town([0.9, 51.89]), [lx, ly] = town([-0.12, 51.51]), [sx, sy] = town([-0.34, 51.75]);
+  const [cx, cy] = BRI(0.9, 51.89), [lx, ly] = BRI(-0.12, 51.51), [sx, sy] = BRI(-0.34, 51.75), [ix, iy] = BRI(0.95, 52.62);
   const flame = (x, y) => P(`M${x} ${y - 13} Q${x + 6} ${y - 6} ${x + 3} ${y - 2} Q${x} ${y} ${x - 3} ${y - 2} Q${x - 6} ${y - 6} ${x} ${y - 13}Z`, '#ff8a3d') + P(`M${x} ${y - 9} Q${x + 3} ${y - 5} ${x + 1.5} ${y - 3} Q${x} ${y - 2} ${x - 1.5} ${y - 3} Q${x - 3} ${y - 5} ${x} ${y - 9}Z`, '#ffd166');
-  const marker = (x, y, n) => flame(x, y - 4) + C(x, y, 6, '#b3261e', ' stroke="#fff" stroke-width="1.6"') + T(x, y + 3.6, n, { size: 9, fill: '#fff', halo: '#b3261e' });
-  const [ix, iy] = town([0.9, 52.65]);
-  return R(0, 0, W, H, '#8fcbea') + L('M240 40 q10 -4 20 0 M270 160 q10 -4 20 0 M10 120 q10 -4 20 0', '#b5def3', 2)
-    + P(mp2(ENGLAND), land, ` stroke="${edge}" stroke-width="1.2" stroke-linejoin="round"`) + P(mp2(ANGLESEY), land, ` stroke="${edge}" stroke-width="1"`)
-    + E(...BRI(-1.3, 50.67), 7, 3, land, ` stroke="${edge}" stroke-width="1"`) + E(...BRI(-4.5, 54.23), 5, 7, land, ` stroke="${edge}" stroke-width="1"`)
-    + P(`M${n1(ix - 24)} ${n1(iy - 6)} Q${n1(ix)} ${n1(iy - 20)} ${n1(ix + 22)} ${n1(iy - 8)} Q${n1(ix + 26)} ${n1(iy + 10)} ${n1(ix)} ${n1(iy + 16)} Q${n1(ix - 22)} ${n1(iy + 12)} ${n1(ix - 24)} ${n1(iy - 6)}Z`, '#e8b923', ' opacity=".35"')
-    + T(ix - 2, iy + 3, 'Iceni', { size: 10, fill: '#7a5a10' })
-    + L(`M${n1(cx)} ${n1(cy)} Q${n1((cx + lx) / 2 + 6)} ${n1((cy + ly) / 2 + 10)} ${n1(lx + 4)} ${n1(ly)} M${n1(lx - 4)} ${n1(ly - 2)} Q${n1(lx - 12)} ${n1(ly - 6)} ${n1(sx - 3)} ${n1(sy + 2)}`, '#b3261e', 2, ' stroke-dasharray="0.1 5"')
-    + L(`M${n1(ix - 4)} ${n1(iy + 14)} Q${n1(cx - 6)} ${n1(cy - 18)} ${n1(cx)} ${n1(cy - 8)}`, '#b3261e', 2, ' stroke-dasharray="0.1 5"')
+  const marker = (x, y, n) => flame(x, y - 5) + C(x, y, 6.5, '#b3261e', ' stroke="#fff" stroke-width="1.6"') + T(x, y + 3.6, n, { size: 9.5, fill: '#fff', halo: '#b3261e' });
+  const thames = line([[-1.25, 51.75], [-0.97, 51.46], [-0.5, 51.48], [-0.12, 51.51], [0.3, 51.47], [0.6, 51.5]].map(([a, b]) => BRI(a, b)));
+  const small = (pts) => poly(pts.map(([a, b]) => BRI_SMALL(a, b)));
+  const [bx0, by0] = BRI_SMALL(-2.6, 53.3), [bx1, by1] = BRI_SMALL(2, 50.7);
+  return R(0, 0, W, H, '#8fcbea') + L('M250 140 q10 -4 20 0 M270 178 q10 -4 20 0 M236 108 q10 -4 20 0', '#b5def3', 2)
+    + P(mp2(ENGLAND), land, ` stroke="${edge}" stroke-width="1.4" stroke-linejoin="round"`) + E(...BRI(-1.3, 50.67), 16, 7, land, ` stroke="${edge}" stroke-width="1.2"`)
+    + L(thames, '#5aa8d6', 2.6)
+    + P(`M${n1(ix - 30)} ${n1(iy - 4)} Q${n1(ix - 4)} ${n1(iy - 26)} ${n1(ix + 26)} ${n1(iy - 12)} Q${n1(ix + 32)} ${n1(iy + 12)} ${n1(ix)} ${n1(iy + 22)} Q${n1(ix - 28)} ${n1(iy + 18)} ${n1(ix - 30)} ${n1(iy - 4)}Z`, '#e8b923', ' opacity=".35"')
+    + T(ix - 2, iy + 4, 'Iceni', { size: 11, fill: '#7a5a10' })
+    + L(`M${n1(ix - 6)} ${n1(iy + 20)} Q${n1(cx - 8)} ${n1(cy - 24)} ${n1(cx - 1)} ${n1(cy - 18)}`, '#b3261e', 2.2, ' stroke-dasharray="0.1 5"')
+    + L(`M${n1(cx - 6)} ${n1(cy + 4)} Q${n1((cx + lx) / 2)} ${n1((cy + ly) / 2 + 12)} ${n1(lx + 7)} ${n1(ly + 1)} M${n1(lx - 4)} ${n1(ly - 6)} Q${n1(lx - 10)} ${n1(ly - 12)} ${n1(sx - 2)} ${n1(sy + 7)}`, '#b3261e', 2.2, ' stroke-dasharray="0.1 5"')
     + marker(cx, cy, '1') + marker(lx, ly, '2') + marker(sx, sy, '3')
-    + T(cx + 10, cy + 4, 'Colchester', { anchor: 'start', size: 11.5 }) + T(lx + 8, ly + 16, 'London', { anchor: 'start', size: 11.5 }) + T(sx - 9, sy + 4, 'St Albans', { anchor: 'end', size: 11.5 })
-    + T(270, 70, 'North Sea', { size: 10.5, fill: '#1d5f8a', halo: '#c6e7f7' }) + T(80, 150, 'Britain', { size: 12 });
+    + T(cx + 10, cy + 4, 'Colchester', { anchor: 'start', size: 12 }) + T(lx + 10, ly + 14, 'London', { anchor: 'start', size: 12 }) + T(sx - 10, sy + 4, 'St Albans', { anchor: 'end', size: 12 })
+    + T(276, 124, 'North Sea', { size: 10.5, fill: '#1d5f8a', halo: '#c6e7f7' })
+    // the whole of Britain, small, with the close-up marked
+    + R(250, 4, 66, 86, '#b9e0f3', 6) + P(small(ENGLAND), land, ` stroke="${edge}" stroke-width=".8"`) + P(small(SCOTLAND), land, ` stroke="${edge}" stroke-width=".8"`)
+    + R(bx0, by0, bx1 - bx0, by1 - by0, 'none', 0, ' stroke="#b3261e" stroke-width="1.6"');
 }
 const mp2 = (pts) => poly(pts.map(([lo, la]) => BRI(lo, la)));
 
 // 15. Hadrian's Wall seen from the north: the ditch in front, the wall along the crags, a milecastle gate and a turret.
 function hadriansWall() {
   const ridge = (dy) => `M0 ${112 + dy} Q40 ${92 + dy} 90 ${100 + dy} Q140 ${108 + dy} 180 ${88 + dy} Q230 ${70 + dy} 270 ${84 + dy} Q300 ${92 + dy} 320 ${80 + dy}`;
-  const sentry = (x, y) => G(`translate(${x} ${y}) scale(.26)`, legionary({ crest: 'plume' }));
+  const sentry = (x, y) => G(`translate(${x} ${y}) scale(.17)`, legionary({ crest: 'plume' }));
   return sky('#bfe3f5', '#d9eefa') + cloud(60, 22, 0.9) + cloud(220, 18, 0.7)
     + P('M0 70 Q80 54 160 64 Q240 50 320 60 V120 H0Z', '#b7d39a')
     + P(`${ridge(0)} V200 H0Z`, '#8fc066') + P(`${ridge(0)} V${130} Q240 120 180 128 Q120 136 60 134 Q30 132 0 140Z`, '#9a9a88')
-    + L(ridge(-6), '#c8bda4', 12, ' stroke-linecap="butt"') + L(ridge(-11), '#ddd3bd', 2.5) + L(ridge(-6), '#9a8f78', 1, ' stroke-dasharray="4 3"')
+    + L('M20 120 l4 26 M44 108 l-3 30 M70 104 l5 28 M110 104 l-4 30 M140 102 l3 30 M200 86 l-4 40 M230 80 l5 40 M252 84 l-3 36 M290 88 l4 34 M306 84 l-2 36', '#7f7f70', 2)
+    + P('M0 136 Q60 128 120 136 Q180 126 240 124 Q290 122 320 128 V140 Q240 134 160 142 Q80 146 0 150Z', '#86b562')
+    + L(ridge(-6), '#c8bda4', 14, ' stroke-linecap="butt"') + L(ridge(-11), '#ddd3bd', 2.5) + L(ridge(-6), '#9a8f78', 1, ' stroke-dasharray="4 3"')
     // a turret and a milecastle with its gate facing north
     + R(70, 80, 18, 22, '#c8bda4') + R(76, 88, 6, 8, '#6f6f62') + [70, 76, 82].map((x) => R(x, 76, 4, 5, '#c8bda4')).join('')
     + R(160, 70, 52, 30, '#cfc4ab') + R(180, 82, 12, 18, '#5c4a38', 6) + R(174, 58, 24, 14, '#c8bda4') + [174, 181, 188, 195].map((x) => R(x, 54, 3.5, 5, '#c8bda4')).join('') + R(183, 62, 6, 6, '#6f6f62')
@@ -456,56 +477,63 @@ function writingTablet() {
 
 // 17. The Great Bath at Bath: a steaming green pool under a great vaulted roof, with the floor heating shown cut away.
 function baths() {
-  const steam = [[60, 120], [100, 112], [150, 118], [200, 112], [240, 120]].map(([x, y]) => L(`M${x} ${y} q-6 -8 0 -16 q6 -8 0 -16`, '#fff', 3, ' opacity=".55"')).join('');
-  const bather = (x, y, skin, hair) => G(`translate(${x} ${y})`, C(0, -6, 6, skin) + P('M-6 -7 Q-5 -13 0 -12.5 Q5 -13 6 -7Z', hair) + C(-2, -6, 0.9, INK) + C(2, -6, 0.9, INK) + L('M-1.5 -3 q1.5 1 3 0', INK, 0.9) + E(0, 2, 9, 3, '#3f8f84'));
+  const steam = [[56, 128], [98, 120], [146, 126], [196, 118], [244, 126]].map(([x, y]) => L(`M${x} ${y} q-7 -9 0 -18 q7 -9 0 -18`, '#fff', 3.4, ' opacity=".6"')).join('');
+  const bather = (x, y, skin, hair) => G(`translate(${x} ${y})`, E(0, 3, 11, 3.4, '#5fbfb0', ' opacity=".7"') + C(0, -6, 6.4, skin) + P('M-6.4 -7 Q-5.5 -13.5 0 -13 Q5.5 -13.5 6.4 -7 Q3 -10 0 -9.5 Q-3 -10 -6.4 -7Z', hair) + C(-2.2, -6, 1, INK) + C(2.2, -6, 1, INK) + L('M-1.8 -2.8 q1.8 1.3 3.6 0', INK, 1));
+  const pier = (x) => R(x, 52, 20, 92, '#efe3c8') + R(x - 3, 48, 26, 7, '#e1d1ae') + R(x - 3, 138, 26, 8, '#d9c7a0') + R(x + 15, 55, 5, 83, '#dccfb3');
   return R(0, 0, W, H, '#e8dcc0')
-    + P('M0 60 Q160 -20 320 60 V0 H0Z', '#d9c9a6') + L('M0 60 Q160 -20 320 60', '#c4b18a', 3) + L('M30 46 Q160 -6 290 46', '#c4b18a', 1.5)
-    + [10, 70, 130, 190, 250].map((x) => R(x, 56, 40, 50, '#f5ecd8') + P(`M${x + 6} 106 L${x + 6} 74 Q${x + 20} 60 ${x + 34} 74 L${x + 34} 106Z`, '#d9c9a6')).join('')
-    + R(0, 100, W, 12, '#cdbb96')
-    + [24, 84, 144, 204, 264].map((x) => R(x, 62, 12, 52, '#efe3c8') + R(x - 2, 58, 16, 6, '#e1d1ae')).join('')
-    + R(0, 112, W, 88, '#cdbb96') + P('M20 124 L300 124 L284 176 L36 176Z', '#4aa59a') + P('M20 124 L300 124 L296 130 L24 130Z', '#bfe6dd', ' opacity=".6"')
-    + L('M60 146 q12 -4 24 0 M170 156 q12 -4 24 0 M220 140 q12 -4 24 0', '#8fd1c6', 2)
-    + R(36, 176, 248, 6, '#b8a47c') + R(44, 182, 232, 6, '#a8946c')
-    + bather(96, 150, SKIN, '#6b4226') + bather(196, 142, SKIN3, '#211915') + bather(240, 160, SKIN2, '#b5562a')
-    + G('translate(30 118)', C(0, -18, 6, SKIN) + P('M-6 -20 Q-5 -26 0 -25 Q5 -26 6 -20Z', '#3a2419') + P('M-7 -12 L7 -12 L8 6 L-8 6Z', '#f4efe2') + C(-2, -18, 0.9, INK) + C(2, -18, 0.9, INK))
-    + steam
-    // the hypocaust: the floor raised on little brick piles, with a fire heating the air under it
-    + R(0, 188, W, 12, '#7a5a3c') + [12, 30, 48, 66, 84, 102, 120, 138, 156, 174, 192, 210, 228, 246, 264, 282, 300].map((x) => R(x, 189, 8, 11, '#b5643c')).join('')
-    + P('M304 200 q-6 -6 0 -10 q4 4 6 0 q4 6 0 10Z', '#ff8a3d');
+    // the great vaulted roof, with a round window letting in the daylight
+    + P('M0 70 Q160 -30 320 70 V0 H0Z', '#d2c09a') + L('M0 70 Q160 -30 320 70', '#bba67c', 4) + L('M40 52 Q160 -6 280 52', '#c4b18a', 2)
+    + C(160, 24, 12, '#bfe3f5', ' stroke="#bba67c" stroke-width="3"') + P('M150 34 L126 140 L194 140 L170 34Z', '#fff', ' opacity=".18"')
+    // the back wall: arches into the warm rooms beyond
+    + R(0, 64, W, 80, '#e6d8b8') + [40, 130, 220].map((x) => P(`M${x} 140 V96 Q${x + 30} 66 ${x + 60} 96 V140Z`, '#a88f66') + P(`M${x + 8} 140 V100 Q${x + 30} 78 ${x + 52} 100 V140Z`, '#8e7552')).join('')
+    + G('translate(160 118)', C(0, -10, 9, '#d9a441') + [0, 40, 80, 120, 160, 200, 240, 280, 320].map((a) => { const t = (a * Math.PI) / 180; return L(`M${n1(Math.cos(t) * 9)} ${n1(-10 + Math.sin(t) * 9)} L${n1(Math.cos(t) * 14)} ${n1(-10 + Math.sin(t) * 14)}`, '#d9a441', 2.4); }).join('') + C(-3, -11, 1.2, '#7a5a10') + C(3, -11, 1.2, '#7a5a10') + L('M-3 -6 q3 2 6 0', '#7a5a10', 1.2))
+    + pier(4) + pier(96) + pier(204) + pier(296)
+    // the green pool of warm spring water, with steps along the front
+    + R(0, 144, W, 56, '#cdbb96') + P('M10 150 L310 150 L300 186 L20 186Z', '#3f9e93') + P('M10 150 L310 150 L307 156 L13 156Z', '#bfe6dd', ' opacity=".5"')
+    + L('M50 168 q12 -4 24 0 M150 176 q12 -4 24 0 M226 164 q12 -4 24 0', '#8fd1c6', 2)
+    + R(20, 186, 280, 6, '#b8a47c') + R(26, 192, 268, 8, '#a8946c')
+    + bather(84, 168, SKIN, '#6b4226') + bather(190, 162, SKIN3, '#211915') + bather(252, 176, SKIN2, '#b5562a')
+    + G('translate(34 150)', R(-6, -4, 5, 12, SKIN) + R(1, -4, 5, 12, SKIN) + P('M-8 -22 L8 -22 L9 -2 L-9 -2Z', '#f4efe2') + C(0, -28, 6.4, SKIN) + P('M-6.4 -29 Q-5.5 -35.5 0 -35 Q5.5 -35.5 6.4 -29 Q3 -32 0 -31.5 Q-3 -32 -6.4 -29Z', '#3a2419') + C(-2.2, -28, 1, INK) + C(2.2, -28, 1, INK) + L('M-1.8 -24.8 q1.8 1.3 3.6 0', INK, 1))
+    + steam;
 }
 
 // 18. A mosaic: a boy riding a dolphin over the waves, made of thousands of tiny cubes, with a pattern border.
 function mosaic() {
-  const grout = `<pattern id="ra-tess" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0 H8 M0 4 H8 M0 0 V4 M4 4 V8" stroke="#f3ead6" stroke-width=".9" fill="none" opacity=".75"/></pattern>`;
+  const grout = `<pattern id="ra-tess" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0 H4 M0 0 V4" stroke="#f3ead6" stroke-width=".55" fill="none" opacity=".7"/></pattern>`;
   const border = Array.from({ length: 12 }, (_, i) => R(54 + i * 18, 14, 10, 10, i % 2 ? '#b3261e' : '#2f5a8a') + R(54 + i * 18, 176, 10, 10, i % 2 ? '#2f5a8a' : '#b3261e')).join('')
     + Array.from({ length: 8 }, (_, i) => R(46, 30 + i * 18, 10, 10, i % 2 ? '#b3261e' : '#2f5a8a') + R(264, 30 + i * 18, 10, 10, i % 2 ? '#2f5a8a' : '#b3261e')).join('');
   return `<defs>${grout}</defs>` + R(0, 0, W, H, '#7a5a3c') + R(36, 4, 248, 192, '#efe2c4', 3)
     + border + R(64, 32, 192, 136, '#f6eedb') + R(64, 32, 192, 136, 'none', 0, ' stroke="#3b3a4a" stroke-width="3"')
     + [0, 1, 2, 3].map((i) => L(`M${70 + i * 46} 156 q11 -10 22 0 q11 10 22 0`, '#2f5a8a', 4)).join('') + [0, 1, 2, 3].map((i) => L(`M${80 + i * 44} 140 q10 -8 20 0`, '#5f9fd0', 3)).join('')
-    // the dolphin, leaping to the right
-    + P('M84 112 Q100 78 150 76 Q196 74 222 98 Q232 106 240 104 Q234 116 222 114 Q200 128 160 128 Q120 128 100 118 Q92 132 78 138 Q84 124 84 112Z', '#3b6e8f')
-    + P('M100 118 Q130 124 160 124 Q196 124 216 112 Q190 118 160 118 Q126 118 100 112Z', '#e9d9a8')
-    + P('M142 78 Q148 58 166 54 Q160 66 162 77Z', '#2f5a8a') + P('M150 118 L146 134 L162 124Z', '#2f5a8a')
-    + P('M84 112 L68 98 L74 112 L64 124 Z', '#2f5a8a') + C(214, 96, 3, '#1c1a33') + L('M226 106 l10 -1', '#1c1a33', 1.6)
+    // the dolphin, leaping to the right: a curved back, a beak and a smile
+    + P('M80 120 Q96 84 146 80 Q196 76 216 90 Q224 95 226 100 Q238 100 246 104 Q240 110 226 110 Q204 126 158 128 Q118 130 98 122 Q90 134 76 142 Q82 128 80 120Z', '#3b6e8f')
+    + P('M98 122 Q130 126 158 124 Q194 122 214 110 Q190 116 158 117 Q126 118 100 114Z', '#e9d9a8')
+    + P('M124 84 Q130 70 146 66 Q138 74 144 82Z', '#2f5a8a') + P('M150 124 L144 140 L164 126Z', '#2f5a8a')
+    + P('M82 120 Q70 104 58 106 Q68 116 70 124 Q64 132 58 142 Q72 138 84 124Z', '#2f5a8a') + C(212, 96, 3, '#1c1a33') + L('M226 107 q8 1 15 -2', '#1c1a33', 1.4)
     // the boy on its back, one arm up
-    + G('translate(164 76)', P('M-12 0 Q-10 -22 2 -24 Q12 -22 12 0Z', '#b3261e') + L('M8 -18 Q20 -30 22 -42', SKIN2, 5) + C(22.5, -44, 3, SKIN2)
-      + L('M-8 -4 Q-14 6 -10 16', SKIN2, 5) + C(0, -32, 10, SKIN2) + P('M-10 -34 Q-8 -44 0 -43 Q8 -44 10 -34 Q4 -38 0 -37 Q-4 -38 -10 -34Z', '#3a2419') + C(-3.5, -32, 1.3, INK) + C(3.5, -32, 1.3, INK) + L('M-3 -27 q3 2 6 0', INK, 1.2))
+    + G('translate(168 82)', P('M-12 0 Q-10 -22 2 -24 Q12 -22 12 0Z', '#b3261e') + L('M8 -18 Q20 -30 22 -42', SKIN2, 5) + C(22.5, -44, 3, SKIN2)
+      + L('M-8 -4 Q-14 6 -10 16', SKIN2, 5) + C(0, -32, 10, SKIN2) + P('M-10 -34 Q-8 -44 0 -43 Q8 -44 10 -34 Q4 -38 0 -37 Q-4 -38 -10 -34Z', '#3a2419') + C(-3.5, -32, 1.4, INK) + C(3.5, -32, 1.4, INK) + L('M-2.5 -27.5 q2.5 1.6 5 0', '#7a3b2a', 1.1))
     + R(64, 32, 192, 136, 'url(#ra-tess)') + R(36, 4, 248, 192, 'url(#ra-tess)', 3, ' opacity=".6"')
     + [[18, 40], [24, 60], [14, 150], [296, 70], [304, 140], [300, 160]].map(([x, y], i) => R(x, y, 6, 6, ['#b3261e', '#2f5a8a', '#e9d9a8', '#3b6e8f', '#e0b13a', '#f6eedb'][i], 1, ` transform="rotate(${i * 17} ${x + 3} ${y + 3})"`)).join('');
 }
 
 // 19. An aqueduct like the Pont du Gard: three rows of arches carrying a water channel across a river valley.
 function aqueduct() {
-  const stone = '#e3c98f', shadow = '#b89a5c', dark = '#8f7a52';
-  const tier = (x0, x1, y, h, n, pierW) => { const w = (x1 - x0) / n; let o = R(x0, y, x1 - x0, h, stone); for (let i = 0; i < n; i++) { const ax = x0 + i * w + pierW / 2, aw = w - pierW; o += P(`M${n1(ax)} ${n1(y + h)} V${n1(y + aw * 0.55)} A${n1(aw / 2)} ${n1(aw / 2)} 0 0 1 ${n1(ax + aw)} ${n1(y + aw * 0.55)} V${n1(y + h)}Z`, '#a9cfe6'); } return o + R(x0, y, x1 - x0, 3, shadow); };
-  return sky('#bfe3f5', '#d9eefa') + cloud(70, 24, 0.9) + cloud(260, 20, 0.7)
-    + P('M0 60 Q40 50 70 80 L90 200 H0Z', '#8fbf5f') + P('M320 60 Q280 50 250 80 L230 200 H320Z', '#8fbf5f')
-    + P('M0 70 Q30 64 60 100 L80 200 H0Z', '#7fb257') + P('M320 70 Q290 64 260 100 L240 200 H320Z', '#7fb257')
-    + P('M60 176 Q160 160 260 176 L280 200 H40Z', '#4f9fd0') + L('M100 184 q10 -4 20 0 M180 188 q10 -4 20 0', '#a9dcf5', 2)
-    + tier(30, 290, 40, 18, 22, 4) + tier(40, 280, 58, 52, 6, 10) + tier(60, 260, 110, 62, 5, 12)
-    + R(28, 34, 264, 7, shadow) + R(28, 32, 264, 3, dark) + L('M32 37 H288', '#5aa8d6', 2.4)
-    + L('M60 110 H260 M40 58 H280', dark, 1.2)
-    + G('translate(200 30)', C(0, -8, 3, SKIN) + R(-3, -5, 6, 7, '#2f74e8', 1) + L('M-2 2 v4 M2 2 v4', INK, 1.2))
+  const stone = '#e3c98f', shadow = '#c4a76a', dark = '#8f7a52';
+  const tier = (x0, x1, y, h, n, pier) => {
+    const w = (x1 - x0) / n;
+    let d = `M${x0} ${y} H${x1} V${y + h} H${x0}Z`;
+    for (let i = 0; i < n; i++) { const ax = x0 + i * w + pier / 2, aw = w - pier, r = aw / 2; d += ` M${n1(ax)} ${y + h} V${n1(y + h - Math.max(0, h - 6 - r))} A${n1(r)} ${n1(r)} 0 0 1 ${n1(ax + aw)} ${n1(y + h - Math.max(0, h - 6 - r))} V${y + h}Z`; }
+    return P(d, stone, ' fill-rule="evenodd"') + R(x0, y, x1 - x0, 3, shadow);
+  };
+  return sky('#bfe3f5') + cloud(70, 24, 0.9) + cloud(260, 20, 0.7)
+    + P('M0 110 Q80 84 160 100 Q240 82 320 104 V200 H0Z', '#a9cf7d') + P('M0 150 Q80 130 160 146 Q240 128 320 150 V200 H0Z', '#93c26a')
+    + P('M0 48 Q30 44 56 76 Q74 110 92 200 H0Z', '#8fbf5f') + P('M320 48 Q290 44 264 76 Q246 110 228 200 H320Z', '#8fbf5f')
+    + P('M84 178 Q160 164 236 178 L250 200 H70Z', '#4f9fd0') + L('M120 186 q10 -4 20 0 M180 190 q10 -4 20 0', '#a9dcf5', 2)
+    + tier(78, 242, 124, 62, 6, 9) + tier(40, 280, 72, 52, 11, 7) + tier(22, 298, 50, 22, 30, 3)
+    + R(20, 44, 280, 7, shadow) + R(20, 42, 280, 3, dark) + L('M24 47 H296', '#5aa8d6', 2.4)
+    + L('M40 72 H280 M78 124 H242', dark, 1.2)
+    + G('translate(150 42)', C(0, -9, 3, SKIN) + R(-3, -6, 6, 7, '#2f74e8', 1) + L('M-2 1 v4 M2 1 v4', INK, 1.2))
     + bird(150, 20) + bird(166, 14, 0.8);
 }
 
@@ -513,7 +541,7 @@ function aqueduct() {
 function months() {
   const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'July', 'August', 'Sep', 'Oct', 'Nov', 'Dec'];
   const head = (x, y, hair) => C(x, y, 8, SKIN) + P(`M${x - 8} ${y - 2} Q${x - 7} ${y - 10} ${x} ${y - 9.5} Q${x + 7} ${y - 10} ${x + 8} ${y - 2} Q${x + 4} ${y - 6} ${x} ${y - 5.5} Q${x - 4} ${y - 6} ${x - 8} ${y - 2}Z`, hair)
-    + [-150, -120, -90, -60, -30].map((a) => { const t = (a * Math.PI) / 180, px = n1(x + Math.cos(t) * 9), py = n1(y - 1 + Math.sin(t) * 7.5); return E(px, py, 3, 1.5, '#5f9440', ` transform="rotate(${a + 90} ${px} ${py})"`); }).join('') + C(x - 3, y, 1, INK) + C(x + 3, y, 1, INK) + L(`M${x - 2.5} ${y + 3.5} q2.5 1.6 5 0`, INK, 1);
+    + wreath(x, y - 3, 8.5, 6.5, 0.62) + C(x - 3, y, 1, INK) + C(x + 3, y, 1, INK) + L(`M${x - 2.5} ${y + 3.5} q2.5 1.6 5 0`, INK, 1);
   let o = R(0, 0, W, H, '#c9b48a') + R(14, 10, 292, 180, '#fbf6e9', 8) + R(14, 10, 292, 24, '#b3261e', 8) + R(14, 26, 292, 8, '#b3261e')
     + [60, 120, 200, 260].map((x) => C(x, 12, 4, '#7a5a3c')).join('');
   names.forEach((nm, i) => {
@@ -525,7 +553,7 @@ function months() {
   return o;
 }
 
-const sky = (c1, c2) => R(0, 0, W, H, c1) + (c2 ? R(0, 0, W, 50, c2) : '');
+const sky = (c1) => R(0, 0, W, H, c1);
 
 const ART = {
   'wolf-twins': ['The she-wolf with the twins Romulus and Remus by the river', wolfTwins],
@@ -562,7 +590,7 @@ export function romanArt(id) {
 // across, v from the back wall to the front) are squashed into the picture by SQ, and each building
 // is a box whose roof sits `h` above its footprint and whose front wall shows below the roof.
 
-const FW = 360, FH = 270, FX = 180, FY = 142, SQ = 0.5;
+const FW = 360, FH = 300, FX = 180, FY = 148, SQ = 0.7;
 const fx = (u) => FX + u, fy = (v) => FY + v * SQ;
 const ROOF = '#c8643b', ROOFD = '#a84f2c', WALLF = '#efe3c8', STONE = '#d8cbb0', STONED = '#b9ab8c';
 /** A box on the plan: roof `h` up, with its front wall below. */
@@ -574,19 +602,19 @@ const plan = (body, dy = 0) => G(`translate(${FX} ${FY + dy}) scale(1 ${SQ})`, b
 const U = 140, V = 156, RAD = 26;
 // the barrack rows: [u0, u1, v0] (each block 14 deep); filled in this order, nearest the front gate first
 const BARRACKS = [
-  [-128, -10, 120], [10, 128, 120], [-128, -10, 84], [10, 128, 84], [-128, -10, 48], [10, 128, 48],
-  [-128, -10, -102], [10, 128, -102], [-128, -10, -138], [10, 128, -138],
+  [-128, -10, 108], [10, 128, 108], [-128, -10, 74], [10, 128, 74], [-128, -10, 40], [10, 128, 40],
+  [-128, -10, -104], [10, 128, -104], [-128, -10, -138], [10, 128, -138],
 ];
 function barrack([u0, u1, v0], full) {
-  const v1 = v0 + 14, h = 6;
+  const v1 = v0 + 14, h = 7, rd = (v1 - v0) * SQ / 2;
   const roofBack = full ? '#d27448' : '#c9c3b8', roofFront = full ? '#b2552f' : '#b3ada2', face = full ? WALLF : '#ddd8ce';
-  let o = R(fx(u0), fy(v1) - h, u1 - u0, h, face) + R(fx(u0), fy(v0) - h, u1 - u0, 3.6, roofBack) + R(fx(u0), fy(v0) - h + 3.5, u1 - u0, 3.6, roofFront)
-    + R(fx(u0) - 1, fy(v0) - h - 1.5, 16, 9, full ? '#d27448' : '#c9c3b8') // the centurion's rooms at the end, a little taller
+  let o = R(fx(u0), fy(v1) - h, u1 - u0, h, face) + R(fx(u0), fy(v0) - h, u1 - u0, rd, roofBack) + R(fx(u0), fy(v0) - h + rd, u1 - u0, rd, roofFront)
+    + R(fx(u0) - 1, fy(v0) - h - 1.5, 16, rd * 2 + 1.5, full ? '#d27448' : '#c9c3b8') // the centurion's rooms at the end, a little taller
     + R(fx(u0) - 1, fy(v1) - h - 1.5, 16, h + 1.5, face);
   const n = 10, step = (u1 - u0 - 18) / n;
   for (let i = 0; i < n; i++) o += R(fx(u0) + 19 + i * step + step / 2 - 1.6, fy(v1) - 4.4, 3.2, 4.4, full ? '#6b4226' : '#b8b0a2');
-  if (full) for (let i = 0; i < n; i++) o += G(`translate(${n1(fx(u0) + 19 + i * step + step / 2)} ${n1(fy(v1) + 5)}) scale(.42)`, miniRoman(''));
-  return full ? o : `<g opacity=".7">${o}</g>`;
+  if (full) for (let i = 0; i < n; i++) o += G(`translate(${n1(fx(u0) + 19 + i * step + step / 2)} ${n1(fy(v1) + 7)}) scale(.55)`, miniRoman(''));
+  return full ? o : `<g opacity=".6">${o}</g>`;
 }
 function tower(u, v, w = 14, d = 12, h = 20) {
   return box(u - w / 2, v - d / 2, u + w / 2, v + d / 2, h, STONE, '#cbbd9e') + [0, 1, 2].map((i) => R(fx(u - w / 2) + i * (w / 3) + 0.5, fy(v - d / 2) - h - 3, w / 3 - 2, 3.5, STONE)).join('')
@@ -626,9 +654,9 @@ export function fortSVG({ filled = 0, labels = true } = {}) {
   const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
   const towers = (vs) => corners.filter(([, sv]) => vs === sv).map(([su, sv]) => tower(su * (U - 8), sv * (V - 8), 14, 12, 18)).join('');
   const lab = labels
-    ? T(FX, fy(-24) - 18, 'Headquarters', { size: 11 }) + T(fx(-88), fy(-56) - 12, 'Commander’s house', { size: 10.5 }) + T(fx(86), fy(-56) - 15, 'Granaries', { size: 11 })
+    ? T(FX, fy(-24) - 18, 'Headquarters', { size: 11 }) + T(fx(-88), fy(-14), 'Commander’s house', { size: 10.5 }) + T(fx(84), fy(-18), 'Granaries', { size: 11 })
       + T(fx(-69), fy(-138) - 12, 'Barracks', { size: 11 }) + T(FX, FH - 6, 'Main gate', { size: 11 })
-      + T(10, fy(-60), 'Wall', { size: 10.5, anchor: 'start' }) + T(10, fy(-90), 'Ditch', { size: 10.5, anchor: 'start' })
+      + tag(44, FH - 8, 'Ditch', fx(-112), fy(V + 18) + 1, 'end') + tag(316, FH - 8, 'Wall', fx(104), fy(V) + 2, 'start')
     : '';
   const warriors = full * 10;
   return `<svg viewBox="0 0 ${FW} ${FH}" role="img" aria-label="A Roman fort with ${full} of its 10 barrack blocks full: ${warriors} warriors" xmlns="http://www.w3.org/2000/svg">`
@@ -655,23 +683,26 @@ export function battleSVG({ romans = 0, phase = 'ready' } = {}) {
   for (let col = 4; col >= 0; col--) for (let row = 0; row < 4; row++) slots.push([46 + col * 24 + row * 5, ROWS[row]]);
   const placed = slots.map(([x, y], i) => [x, y, i < n]).sort((a, b) => a[1] - b[1]);
   const romansSvg = placed.map(([x, y, on]) => on ? G(`translate(${x + rx} ${y})`, miniRoman()) : E(x + rx, y + 0.6, 8.5, 2.4, '#6f9a4a', ' stroke="#4f7f35" stroke-width="1" stroke-dasharray="2 2"')).join('');
-  const raise = won ? -22 : 0;
-  const eagle = G(`translate(${24 + rx} ${150})`, L(`M0 30 V${-44 + raise}`, WOOD, 3) + G(`translate(0 ${-50 + raise}) scale(.55)`,
-    P('M0 0 Q-14 -10 -22 -26 Q-12 -22 -4 -14Z M0 0 Q14 -10 22 -26 Q12 -22 4 -14Z', '#e8b923') + E(0, -2, 5, 8, '#f0c43a') + C(2, -11, 4, '#f0c43a') + P('M5 -12 l6 2 l-5 2z', '#d9a21b') + R(-8, 6, 16, 3, GOLD, 1))
-    + (won ? [0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const t = (a * Math.PI) / 180; return L(`M${n1(Math.cos(t) * 16)} ${n1(-56 + raise + Math.sin(t) * 16)} L${n1(Math.cos(t) * 22)} ${n1(-56 + raise + Math.sin(t) * 22)}`, '#ffd166', 2); }).join('') : '')
-    + C(-5, 22, 3.6, SKIN) + R(-9, 26, 8, 4, RED, 1));
+  // the eagle-bearer behind the legion: raised high when Rome wins
+  const raise = won ? -26 : 0;
+  const eagle = G(`translate(${22 + (won ? rx : 0)} 176)`, miniRoman()
+    + L(`M7 -14 V${-60 + raise}`, WOOD, 2.6) + C(5.5, -14, 2.4, SKIN)
+    + G(`translate(7 ${-62 + raise}) scale(.8)`, P('M0 0 Q-14 -8 -22 -26 Q-10 -24 -3 -14Z M0 0 Q14 -8 22 -26 Q10 -24 3 -14Z', '#e8b923')
+      + L('M-4 -6 Q-12 -12 -16 -22 M4 -6 Q12 -12 16 -22', '#b8862a', 1.2) + E(0, -3, 4.6, 7.5, '#f0c43a') + C(1.5, -12, 4, '#f0c43a') + P('M5 -13 l6 2 l-5 2.5z', '#d9a21b') + C(2.4, -13, 0.8, INK) + R(-8, 5, 16, 3, GOLD, 1))
+    + (won ? [0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const t = (a * Math.PI) / 180, cy = -70 + raise; return L(`M${n1(7 + Math.cos(t) * 20)} ${n1(cy + Math.sin(t) * 20)} L${n1(7 + Math.cos(t) * 27)} ${n1(cy + Math.sin(t) * 27)}`, '#ffd166', 2.4); }).join('') : ''));
   const facing = won ? 1 : -1;
-  let carth = '';
   const cs = [];
-  for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) cs.push([282 + col * 22 + row * 5 + cxShift + (won ? col * 6 : 0), ROWS[row]]);
-  const elephants = [[238, 150], [244, 176], [250, 202]].map(([x, y]) => [x + cxShift + (won ? 30 : 0), y]);
+  for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) cs.push([282 + col * 22 + row * 5, ROWS[row]]);
+  const elephants = [[238, 150], [244, 176], [250, 202]];
   const items = [...cs.map(([x, y]) => [y, G(`translate(${x} ${y})`, miniCarthaginian('#4f7f35', facing))]), ...elephants.map(([x, y]) => [y + 0.5, G(`translate(${x} ${y}) scale(${won ? 0.62 : -0.62} .62)`, elephant({ rider: true, blanket: '#6a3d9a', base: '#4f7f35' }))])];
-  carth = items.sort((a, b) => a[0] - b[0]).map(([, s]) => s).join('');
-  const dust = won ? [[300, 196], [350, 170], [380, 204], [330, 146]].map(([x, y]) => C(x - 20, y, 6, '#e8dcc0', ' opacity=".8"') + C(x - 28, y + 2, 4, '#e8dcc0', ' opacity=".7"')).join('') : '';
-  const stepBack = held ? [150, 172, 194].map((y) => L(`M${n1(150 + rx + 10)} ${y - 14} q-6 4 0 8 M${n1(156 + rx + 10)} ${y - 14} q-6 4 0 8`, '#fff', 1.6, ' opacity=".8"')).join('') : '';
+  let carth = items.sort((a, b) => a[0] - b[0]).map(([, s]) => s).join('');
+  // retreating: the whole army turned round and smaller, marching off towards the hills on the right
+  if (won) carth = G(`translate(${BW - 6} 112) scale(.62) translate(${-BW + 40} -118)`, carth);
+  const dust = won ? [[268, 196], [300, 172], [286, 150], [320, 204]].map(([x, y]) => C(x, y, 7, '#e8dcc0', ' opacity=".8"') + C(x - 9, y + 2, 4.5, '#e8dcc0', ' opacity=".7"') + C(x + 8, y + 1, 5, '#e8dcc0', ' opacity=".7"')).join('') : '';
+  const stepBack = held ? [150, 172, 194].map((y) => L(`M${168 + (y - 150) / 4} ${y - 14} q-6 4 0 8 M${175 + (y - 150) / 4} ${y - 14} q-6 4 0 8`, '#fff', 2, ' opacity=".9"')).join('') : '';
   const label = `Battle against Carthage: ${n * 5 >= 100 ? 100 : Math.min(100, Math.max(0, Math.round(+romans || 0)))} Roman warriors against 100 Carthaginians and three elephants. ${won ? 'The Carthaginians march away: Rome wins!' : held ? 'The Carthaginians stand firm, and the Romans step back.' : 'The two armies face each other.'}`;
   return `<svg viewBox="0 0 ${BW} ${BH}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">`
-    + R(0, 0, BW, BH, '#bfe3f5') + R(0, 0, BW, 40, '#d9eefa') + C(340, 34, 16, '#fff2b8') + cloud(80, 30, 0.9) + cloud(220, 22, 0.7)
+    + R(0, 0, BW, BH, '#bfe3f5') + C(340, 34, 16, '#fff2b8') + cloud(80, 30, 0.9) + cloud(220, 22, 0.7)
     + P('M0 108 Q60 88 130 100 Q200 84 270 98 Q340 86 400 96 V130 H0Z', '#b7d39a')
     + G('translate(372 102)', L('M0 0 Q2 -14 -2 -28', '#8a5a35', 3) + ['M-2 -28 Q-12 -32 -20 -26', 'M-2 -28 Q8 -34 18 -28', 'M-2 -28 Q-6 -36 -14 -38', 'M-2 -28 Q2 -38 10 -38'].map((d) => L(d, '#3f9a4a', 4)).join(''))
     + G('translate(318 104) scale(.8)', L('M0 0 Q2 -14 -2 -28', '#8a5a35', 3) + ['M-2 -28 Q-12 -32 -20 -26', 'M-2 -28 Q8 -34 18 -28', 'M-2 -28 Q-6 -36 -14 -38', 'M-2 -28 Q2 -38 10 -38'].map((d) => L(d, '#3f9a4a', 4)).join(''))
@@ -683,7 +714,7 @@ export function battleSVG({ romans = 0, phase = 'ready' } = {}) {
 
 /** One Roman warrior, for counters: helmet, face and a red shield. */
 export function warriorIcon() {
-  return '<svg viewBox="0 0 32 32" role="img" aria-label="Roman warrior" xmlns="http://www.w3.org/2000/svg">'
-    + G('translate(14 31.5) scale(.29)', legionary({ crest: 'plume', pilum: true }))
+  return '<svg viewBox="-30 -112 68 68" role="img" aria-label="Roman warrior" xmlns="http://www.w3.org/2000/svg">'
+    + legionary({ crest: 'plume', pilum: true })
     + '</svg>';
 }

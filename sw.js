@@ -1,6 +1,6 @@
 // Service worker: precache everything so the app works fully offline after the first visit.
 // GENERATED from tools/sw-template.js by tools/gen-precache.mjs — do not edit sw.js by hand.
-const VERSION = '899a7284588a';
+const VERSION = 'f2d253bafca1';
 const FILES = [
  "./",
  "./index.html",
@@ -28,6 +28,7 @@ const FILES = [
  "./js/core/pronoun.js",
  "./js/core/quests.js",
  "./js/core/rng.js",
+ "./js/core/romans.js",
  "./js/core/session.js",
  "./js/core/sprint.js",
  "./js/core/store.js",
@@ -35,6 +36,9 @@ const FILES = [
  "./js/core/weekly.js",
  "./js/core/words.js",
  "./js/core/writing.js",
+ "./js/data/romans-a.js",
+ "./js/data/romans-b.js",
+ "./js/data/romans.js",
  "./js/gen/electricity.js",
  "./js/gen/english.js",
  "./js/gen/geography.js",
@@ -75,6 +79,7 @@ const FILES = [
  "./js/screens/play.js",
  "./js/screens/progress.js",
  "./js/screens/reading.js",
+ "./js/screens/romans.js",
  "./js/screens/speed.js",
  "./js/screens/typing.js",
  "./js/screens/util.js",
@@ -96,6 +101,7 @@ const FILES = [
  "./js/ui/qtypes.js",
  "./js/ui/quests.js",
  "./js/ui/raceway.js",
+ "./js/ui/romanart.js",
  "./js/ui/scenes.js",
  "./js/ui/stickers.js",
  "./js/ui/visuals.js",
