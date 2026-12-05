@@ -190,8 +190,9 @@ test('Year 8 unlocks: a generous Greek and Roman starter set, the best pieces ea
   for (const id of ['y6', 'ks1', 'y3']) {
     setCourse(id);
     assert.ok(!milestoneDefs().some((m) => Y8_MILESTONES.includes(m)), `${id} has no Year 8 badges`);
-    // Year 6 shares the Roman pieces (she learns Latin), but not the Greek ones; the younger courses have neither
-    const roman = id === 'y6' ? ['toga', 'stola', 'scroll', 'scutum', 'gladius', 'olivebranch', 'galea', 'lorica', 'chariot', 'laurel'] : [];
+    // Year 6 shares the Roman pieces (she learns Latin), but not the Greek ones; the younger courses have
+    // no Greek pieces, only the legionary's kit won by beating Carthage in the Roman Legion
+    const roman = id === 'y6' ? ['toga', 'stola', 'scroll', 'scutum', 'gladius', 'olivebranch', 'galea', 'lorica', 'chariot', 'laurel'] : COURSES[id].romans?.prize || [];
     assert.ok(![...wardrobeAccessories()].some((a) => classical.includes(a) && ![...roman, 'laurel', 'corinthian', 'shield'].includes(a)), `${id}: no Greek pieces`);
     for (const a of roman) assert.ok(wardrobeAccessories().has(a), `${id} can get the ${a}`);
   }
